@@ -1,4 +1,8 @@
 *** Wholesale For WooCommerce ***
+
+2026-5-15 - 2.0.5
+* Updated — Code Optimization.
+
 2025-9-16 - 2.0.4
 Updated - Code Optimization.
 

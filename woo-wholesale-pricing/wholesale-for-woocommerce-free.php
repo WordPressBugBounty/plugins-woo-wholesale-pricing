@@ -3,7 +3,7 @@
  * Plugin Name: Wholesale for WooCommerce
  * Plugin URI: https://wpexperts.io/products/wholesale-for-woocommerce-pro/
  * Description: Wholesale for WooCommerce gives you an ability to display wholesale price on all products of your WooCommerce store. Add wholesale pricing on your existing products and display how much your customers are savings.<a href="https://woocommerce.com/products/wholesale-for-woocommerce/?aff=2878" target="_blank"> UPGRADE TO WHOLESALE FOR WOOCOMMERCE PRO </a>to get premium features - Assign and manage wholesale user roles, control product and price visibility and more. 
- * Version: 2.0.4
+ * Version: 2.0.5
  * Author: WPExperts
  * Author URI: https://profiles.wordpress.org/saadiqbal/
  * Developer: WPExperts
@@ -12,7 +12,7 @@
  * Requires Plugins: woocommerce
  * WC requires at least: 5.0
  * WC tested up to: 10.1.2
- * Tested up to: 6.8
+ * Tested up to: 6.8.5
  *
  * Copyright: © 2009-2015 WooCommerce.
  * License: GNU General Public License v3.0
@@ -33,7 +33,7 @@ if (!defined('WWP_PLUGIN_DIRECTORY_NAME')) {
 }
 
 if (!defined('WWPL_VERSION')) {
-	define('WWPL_VERSION', '2.0.4');
+	define('WWPL_VERSION', '2.0.5');
 }
 
 
