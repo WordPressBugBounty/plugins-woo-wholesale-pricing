@@ -1,7 +1,13 @@
 *** Wholesale For WooCommerce ***
 
-2026-5-15 - 2.0.5
-* Updated — Code Optimization.
+2026-07-24 - 2.0.6
+
+FIX - Authenticated (Author+) Privilege Escalation via `user_role_set` Parameter
+
+2026-04-18 - 2.0.5
+Fix - When Non wholesaler goes to checkout they can see wholeslae price.
+Updated - Tested upto WordPress 7.0
+Updated - Tested upto WooCommerce 10.6 
 
 2025-9-16 - 2.0.4
 Updated - Code Optimization.

@@ -155,6 +155,12 @@ if ( ! class_exists( 'WWP_Easy_Wholesale_Requests' ) ) {
 				'not_found'          => esc_html__( 'No Request found.', 'woo-wholesale-pricing' ),
 				'not_found_in_trash' => esc_html__( 'No Request found in Trash.', 'woo-wholesale-pricing' ),
 			);
+			// Wholesale requests are administered exclusively by users who can manage_options; no other role may read or edit them.
+			// Note: only the primitive/plural capabilities are remapped here. The edit_post/read_post/delete_post
+			// meta capabilities are intentionally left at their defaults, because WordPress records any custom
+			// meta-capability value in a global registry (see _post_type_meta_capabilities()); pointing them at
+			// manage_options would make every unrelated current_user_can( 'manage_options' ) call on the whole
+			// site be evaluated as a per-post capability check and incorrectly fail.
 			$args   = array(
 				'labels'          => $labels,
 				'description'     => esc_html__( 'Description.', 'woo-wholesale-pricing' ),
@@ -165,6 +171,19 @@ if ( ! class_exists( 'WWP_Easy_Wholesale_Requests' ) ) {
 				'query_var'       => true,
 				'rewrite'         => false,
 				'capability_type' => 'post',
+				'map_meta_cap'    => true,
+				'capabilities'    => array(
+					'edit_posts'             => 'manage_options',
+					'edit_others_posts'      => 'manage_options',
+					'edit_private_posts'     => 'manage_options',
+					'edit_published_posts'   => 'manage_options',
+					'publish_posts'          => 'manage_options',
+					'read_private_posts'     => 'manage_options',
+					'delete_posts'           => 'manage_options',
+					'delete_others_posts'    => 'manage_options',
+					'delete_private_posts'   => 'manage_options',
+					'delete_published_posts' => 'manage_options',
+				),
 				'has_archive'     => true,
 				'hierarchical'    => false,
 				'supports'        => array( 'thumbnail', 'title' ),
@@ -359,14 +378,35 @@ if ( ! class_exists( 'WWP_Easy_Wholesale_Requests' ) ) {
 			if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
 				return;
 			}
+			// Only administrators may approve/reject wholesale requests and assign wholesale roles.
+			if ( ! current_user_can( 'manage_options' ) ) {
+				return;
+			}
 			if ( ! isset( $_POST['request_user_role_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['request_user_role_nonce'] ) ), 'request_user_role_nonce' ) ) {
 				return;
 			}
 
 			if ( isset( $_POST['user_status'] ) ) {
 				$status = sanitize_text_field( wp_unslash( $_POST['user_status'] ) );
+
+				$term_list = wp_get_post_terms( $post_id, 'wholesale_user_roles', array( 'fields' => 'all' ) );
+
+				$allterms = get_terms( array(
+					'taxonomy'   => 'wholesale_user_roles',
+					'hide_empty' => false,
+				) );
+
+				// Only role slugs registered in the wholesale_user_roles taxonomy may be assigned to a user.
+				$allowed_wholesale_roles = wp_list_pluck( $allterms, 'slug' );
+				if ( empty( $allowed_wholesale_roles ) ) {
+					$allowed_wholesale_roles = array( 'wwp_wholesaler' );
+				}
+
 				if ( isset( $_POST['user_role_set'] ) ) {
 					$user_role_set = sanitize_text_field( wp_unslash( $_POST['user_role_set'] ) );
+					if ( ! in_array( $user_role_set, $allowed_wholesale_roles, true ) ) {
+						$user_role_set = 'wwp_wholesaler';
+					}
 				} else {
 					$user_role_set = 'wwp_wholesaler';
 				}
@@ -374,12 +414,6 @@ if ( ! class_exists( 'WWP_Easy_Wholesale_Requests' ) ) {
 					$rejected_note = sanitize_text_field( wp_unslash( $_POST['rejected_note'] ) );
 					update_post_meta( $post_id, '_user_status', $status );
 				}
-				$term_list = wp_get_post_terms( $post_id, 'wholesale_user_roles', array( 'fields' => 'all' ) );
-
-				$allterms = get_terms( array(
-					'taxonomy'   => 'wholesale_user_roles',
-					'hide_empty' => false,
-				) );
 
 				$user_id = get_post_meta( $post_id, '_user_id', true );
 				update_user_meta( $user_id, '_user_status', $status );
@@ -434,6 +468,10 @@ if ( ! class_exists( 'WWP_Easy_Wholesale_Requests' ) ) {
 			}
 			// AJAX
 			if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
+				return;
+			}
+			// Only administrators may approve/reject wholesale requests and assign wholesale roles.
+			if ( ! current_user_can( 'manage_options' ) ) {
 				return;
 			}
 			if ( ! isset( $_GET['_wpnonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'request_user_role_nonce' ) ) {

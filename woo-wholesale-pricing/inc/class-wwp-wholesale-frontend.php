@@ -281,7 +281,7 @@ if ( !class_exists('Wwp_Wholesale_Pricing_Frontend') ) {
 			//work editing 
 		public function wwp_registration_insert( $user_id, $check, $settings ) {
 
-			if ( isset( $_POST['wwp_register_upgrade'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['wwp_wholesale_registrattion_nonce'] ) ), 'wwp_wholesale_registrattion_nonce' ) ) {
+			if ( isset( $_POST['wwp_register_upgrade'] ) && isset( $_POST['wwp_wholesale_registrattion_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['wwp_wholesale_registrattion_nonce'] ) ), 'wwp_wholesale_registrattion_nonce' ) ) {
 
 				if ( ! is_wp_error( $user_id ) ) {
 					// Form builder fields udate in user meta

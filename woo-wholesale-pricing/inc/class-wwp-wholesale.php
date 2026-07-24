@@ -210,6 +210,12 @@ if (!class_exists('WWP_Easy_Wholesale')) {
 		}
 		public function wwp_override_product_price_cart( $_cart ) {
 			global $woocommerce;
+			if ( ! is_user_logged_in() ) {
+				return;
+			}
+			if ( is_user_logged_in() && !$this->is_wholesaler_user(get_current_user_id()) ) {
+				return;
+			}
 			$items     = $woocommerce->cart->get_cart();
 			$tier_qtys = get_tier_min_max_qty();
 			foreach ( $_cart->cart_contents as $item ) {
