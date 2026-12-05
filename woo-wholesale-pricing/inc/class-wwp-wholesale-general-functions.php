@@ -87,19 +87,19 @@ if ( ! function_exists( 'wwp_elements' ) ) :
 	}
 endif;
 
-if ( ! function_exists( 'registration_form_class' ) ) : 
-	function registration_form_class( $css ) {
+if ( ! function_exists( 'wwp_registration_form_class' ) ) : 
+	function wwp_registration_form_class( $css ) {
 		/**
 		 * Filter
 		 * 
 		 * @since 1.7.2
 		 */  
-		return apply_filters( 'registration_form_class', $css );
+		return apply_filters( 'wwp_registration_form_class', $css );
 	}
 endif;
 
-if ( ! function_exists( 'wholesale_tab_link' ) ) :
-	function wholesale_tab_link( $tab = '' ) {
+if ( ! function_exists( 'wwp_wholesale_tab_link' ) ) :
+	function wwp_wholesale_tab_link( $tab = '' ) {
 		
 		if (!empty($tab)) {
 			return admin_url( 'admin.php?page=wwp-registration-setting&tab=' ) . $tab;
@@ -109,8 +109,8 @@ if ( ! function_exists( 'wholesale_tab_link' ) ) :
 	}
 endif;
 
-if ( ! function_exists( 'wholesale_tab_active' ) ) :
-	function wholesale_tab_active( $active_tab = '' ) {
+if ( ! function_exists( 'wwp_wholesale_tab_active' ) ) :
+	function wwp_wholesale_tab_active( $active_tab = '' ) {
 
 		// if ( !isset($_GET['wwp_wholesale_wholesale_tab_active_nonce']) || ( isset($_GET['wwp_wholesale_wholesale_tab_active_nonce']) && !wp_verify_nonce( wc_clean($_GET['wwp_wholesale_wholesale_tab_active_nonce']), 'wwp_wholesale_wholesale_tab_active_nonce') )) {
 		//  return;
@@ -127,8 +127,8 @@ if ( ! function_exists( 'wholesale_tab_active' ) ) :
 	}
 endif;
 
-if ( ! function_exists( 'wholesale_content_tab_active' ) ) :
-	function wholesale_content_tab_active( $active_tab = '' ) {
+if ( ! function_exists( 'wwp_wholesale_content_tab_active' ) ) :
+	function wwp_wholesale_content_tab_active( $active_tab = '' ) {
 
 		// if ( !isset($_GET['wwp_wholesale_settings_nonce']) || ( isset($_GET['wwp_wholesale_settings_nonce']) && !wp_verify_nonce( wc_clean($_GET['wwp_wholesale_settings_nonce']), 'wwp_wholesale_settings_nonce') )) {
 		//  return;
@@ -147,25 +147,100 @@ if ( ! function_exists( 'wholesale_content_tab_active' ) ) :
 	}
 endif;
 
-if ( ! function_exists( 'wholesale_load_form_builder' ) ) :
-	function wholesale_load_form_builder() {
+if ( ! function_exists( 'wwp_wholesale_load_form_builder' ) ) :
+	function wwp_wholesale_load_form_builder() {
 		
 		// if ( !isset($_GET['wwp_wholesale_settings_nonce']) || ( isset($_GET['wwp_wholesale_settings_nonce']) && !wp_verify_nonce( wc_clean($_GET['wwp_wholesale_settings_nonce']), 'wwp_wholesale_settings_nonce') )) {
 		// return;
 		// }
 
-		$tab = '';
+		return true;
+	}
+endif;
 
-		if (isset($_GET['tab'])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$tab = sanitize_text_field( wp_unslash( $_GET['tab'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+if ( ! function_exists( 'wwp_sanitize_keyed_strings' ) ) :
+	/**
+	 * Recursively sanitize string values in a POST-style array.
+	 *
+	 * @param array $array Raw input.
+	 * @return array
+	 */
+	function wwp_sanitize_keyed_strings( $array ) {
+		if ( ! is_array( $array ) ) {
+			return array();
 		}
-		
-		if ( 'extra-fields' !== $tab ) { 
-			return true;
-		} else {
-		
-			return false;
+		$sanitized = array();
+		foreach ( $array as $key => $value ) {
+			$key = is_string( $key ) ? $key : (string) $key;
+			if ( is_array( $value ) ) {
+				$sanitized[ $key ] = wwp_sanitize_keyed_strings( $value );
+			} else {
+				$sanitized[ $key ] = sanitize_text_field( (string) $value );
+			}
 		}
+		return $sanitized;
+	}
+endif;
+
+if ( ! function_exists( 'wwp_sanitize_wholesale_pricing_options' ) ) :
+	/**
+	 * Sanitize wholesale settings option array from admin save.
+	 *
+	 * @param array $raw options[] from POST (unslashed).
+	 * @return array
+	 */
+	function wwp_sanitize_wholesale_pricing_options( $raw ) {
+		$settings = wwp_sanitize_keyed_strings( $raw );
+		if ( isset( $settings['registration_page'] ) ) {
+			$settings['registration_page'] = absint( $settings['registration_page'] );
+		}
+		if ( isset( $settings['register_redirect'] ) ) {
+			$settings['register_redirect'] = absint( $settings['register_redirect'] );
+		}
+		if ( isset( $settings['emailuserrole'] ) ) {
+			$allowed = array( 'order_email_user_role', 'order_email_custom' );
+			if ( ! in_array( $settings['emailuserrole'], $allowed, true ) ) {
+				unset( $settings['emailuserrole'] );
+			}
+		}
+		if ( isset( $settings['order_email_cc_bcc'] ) ) {
+			$allowed = array( 'order_email_cc', 'order_email_bcc' );
+			if ( ! in_array( $settings['order_email_cc_bcc'], $allowed, true ) ) {
+				unset( $settings['order_email_cc_bcc'] );
+			}
+		}
+		return $settings;
+	}
+endif;
+
+if ( ! function_exists( 'wwp_sanitize_string_list' ) ) :
+	/**
+	 * Sanitize a list of string values (e.g. multiselect POST fields).
+	 *
+	 * @param mixed $raw POST value.
+	 * @return array
+	 */
+	function wwp_sanitize_string_list( $raw ) {
+		if ( ! is_array( $raw ) ) {
+			return array();
+		}
+		$raw = wp_unslash( $raw );
+		return array_values( array_map( 'sanitize_text_field', $raw ) );
+	}
+endif;
+
+if ( ! function_exists( 'wwp_verify_wholesale_registration_nonce' ) ) :
+	/**
+	 * Verify the wholesaler registration form nonce.
+	 *
+	 * @return bool
+	 */
+	function wwp_verify_wholesale_registration_nonce() {
+		return isset( $_POST['wwp_wholesale_registrattion_nonce'] )
+			&& wp_verify_nonce(
+				sanitize_text_field( wp_unslash( $_POST['wwp_wholesale_registrattion_nonce'] ) ),
+				'wwp_wholesale_registrattion_nonce'
+			);
 	}
 endif;
 
@@ -189,22 +264,37 @@ if ( ! function_exists( 'wwp_get_get_data' ) ) :
 endif;
 
 
-if ( ! function_exists( 'is_wholesaler_user' ) ) :
-	function is_wholesaler_user( $user_id ) {
-		if ( !empty($user_id) ) {
-			$user_info = get_userdata($user_id);
-			$user_role = (array) $user_info->roles;
-			if (!empty($user_role) &&  in_array('wwp_wholesaler', $user_role, true) ) {
-				return true;
-			}
+if ( ! function_exists( 'wwp_is_wholesaler_user' ) ) :
+	function wwp_is_wholesaler_user( $user_id ) {
+		if ( empty( $user_id ) ) {
+			return false;
 		}
-		return false;
+		$user_info = get_userdata( $user_id );
+		if ( ! $user_info || empty( $user_info->roles ) ) {
+			return false;
+		}
+		return in_array( 'wwp_wholesaler', (array) $user_info->roles, true );
+	}
+endif;
+
+if ( ! function_exists( 'wwp_get_global_tier_pricing' ) ) :
+	/**
+	 * Stored global quantity tiers. This read does not change the option.
+	 *
+	 * @return array
+	 */
+	function wwp_get_global_tier_pricing() {
+		$tiers = get_option( '_wwp_wholesale_global_tier_pricing', array() );
+		if ( ! is_array( $tiers ) ) {
+			return array();
+		}
+		return array_values( $tiers );
 	}
 endif;
 
 if ( ! function_exists( 'wwp_global_tier_pricing_html' ) ) :
 	function wwp_global_tier_pricing_html( $index ) {
-		$tiers = get_option( '_wwp_wholesale_global_tier_pricing' ); ?>
+		$tiers = wwp_get_global_tier_pricing(); ?>
 
 		<div class="form-inline append-data">	        
 			<div class="bunch_row">
@@ -232,8 +322,8 @@ if ( ! function_exists( 'wwp_global_tier_pricing_html' ) ) :
 endif;
 
 
-if ( ! function_exists( 'tire_get_type' ) ) :
-	function tire_get_type( $id, $product, $tire_price, $regular_price, $type ) {
+if ( ! function_exists( 'wwp_tire_get_type' ) ) :
+	function wwp_tire_get_type( $id, $product, $tire_price, $regular_price, $type ) {
 
 		if ( empty( $regular_price ) || empty( $tire_price ) ) {
 			return $regular_price;
@@ -280,13 +370,13 @@ if ( ! function_exists( 'wwp_get_price_including_tax' ) ) :
 	}
 endif;
 
-if ( ! function_exists( 'tire_wholesale_product_price' ) ) :
+if ( ! function_exists( 'wwp_tire_wholesale_product_price' ) ) :
 
-	function tire_wholesale_product_price( $product_id, $product ) {
+	function wwp_tire_wholesale_product_price( $product_id, $product ) {
 		$product_data = $product;
 		
-		$qty   = get_cart_qty( $product_id );
-		$tiers = get_option('_wwp_wholesale_global_tier_pricing');
+		$qty   = wwp_get_cart_qty( $product_id );
+		$tiers = wwp_get_global_tier_pricing();
 
 		if ( ! empty( $tiers ) ) {
 			foreach ( $tiers as $key => $tier ) {
@@ -305,8 +395,8 @@ if ( ! function_exists( 'tire_wholesale_product_price' ) ) :
 
 endif;
 
-if ( ! function_exists( 'get_cart_qty' ) ) :
-	function get_cart_qty( $product_id ) {
+if ( ! function_exists( 'wwp_get_cart_qty' ) ) :
+	function wwp_get_cart_qty( $product_id ) {
 		if ( ( is_cart() || is_checkout() ) || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
 			foreach ( WC()->cart->get_cart() as $cart_item ) {
 				if ( $cart_item['product_id'] === $product_id ) {
@@ -323,11 +413,11 @@ if ( ! function_exists( 'get_cart_qty' ) ) :
 	}
 endif;
 
-if ( ! function_exists( 'get_tier_min_max_qty' ) ) :
+if ( ! function_exists( 'wwp_get_tier_min_max_qty' ) ) :
 
-	function get_tier_min_max_qty() {
+	function wwp_get_tier_min_max_qty() {
 
-		$tiers = ( array ) get_option('_wwp_wholesale_global_tier_pricing');
+		$tiers = wwp_get_global_tier_pricing();
 		
 		$min = 0;
 		$max = 0;

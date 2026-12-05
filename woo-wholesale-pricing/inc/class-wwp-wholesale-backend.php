@@ -21,7 +21,7 @@ if ( !class_exists('WWP_Wholesale_Pricing_Backend') ) {
 			add_action('woocommerce_process_product_meta', array( $this, 'wwp_woo_wholesale_fields_save' ), 99);
 			add_action('woocommerce_product_after_variable_attributes', array( $this, 'wwp_variation_settings_fields' ), 10, 3);
 			add_action('woocommerce_save_product_variation', array( $this, 'wwp_save_variation_settings_fields' ), 10, 2);
-			add_action( 'wp_ajax_register_redirect', array( $this, 'register_redirect' ) );
+			add_action( 'wp_ajax_wwp_register_redirect', array( $this, 'register_redirect' ) );
 		}
 
 
@@ -54,49 +54,23 @@ if ( !class_exists('WWP_Wholesale_Pricing_Backend') ) {
 		}
 		
 		public function wwp_admin_script_style() {
-			
-			$wwp_pop_data = array(
-				'wwp_guarantee' => __('14 Days Money Back Guarantee', 'woo-wholesale-pricing'),
-				'wwp_rest_api'     => __('Wholesale For WooCommerce REST API', 'woo-wholesale-pricing'),
-				'wwp_reports'      => __('Global, Category, & Product-Level Wholesale Pricing', 'woo-wholesale-pricing'),
-				'wwp_pricing'       => __('Multiple Pricing Tiers Creation & Management', 'woo-wholesale-pricing'),
-				'wwp_multi_user_role'     => __('Multi-User Role Creation & Management', 'woo-wholesale-pricing'),
-				'wwp_payment'  => __('Role-Based Payment Access', 'woo-wholesale-pricing'),
-				'wwp_min_total'=> __('Wholesale Minimum Order Total', 'woo-wholesale-pricing'),
-				'wwp_min_qty'  => __('Wholesale Minimum Quantity Rule', 'woo-wholesale-pricing'),
-				'wwp_support' => __('Quick and Robust Support', 'woo-wholesale-pricing'),
-				'wwp_upgrade' => __('Upgrade to Premium', 'woo-wholesale-pricing'),
-				'wwp_mm'  => __('& Many More', 'woo-wholesale-pricing'),
 
-			);
-		
-			wp_enqueue_style('wwp-submenu-style', WWP_PLUGIN_URL . 'assets/css/wwp-admin-submenu.css', array(), '1.0' );
+			$pages = array( 'toplevel_page_wwp_wholesale', 'wwp_requests', 'wholesale_page_wwp_wholesale_notifcations', 'wholesale_page_wwp-registration-setting', 'edit-wwp_wholesale_user_roles', 'edit-wwp_requests' );
 
-			$pages = array( 'toplevel_page_wwp_wholesale', 'wholesale_page_wwp_wholesale_reports', 'wwp_requests', 'wholesale_page_wwp_wholesale_notifcations', 'wholesale_page_wwp-registration-setting', 'wholesale_page_wwp-bulk-wholesale-pricing', 'edit-wholesale_user_roles', 'edit-wwp_requests' );
-
-			if ( ! empty( get_current_screen()->id ) && in_array( get_current_screen()->id, $pages ) ) {
+			if ( ! empty( get_current_screen()->id ) && in_array( get_current_screen()->id, $pages, true ) ) {
 				wp_enqueue_style( 'jquery-ui-styles' );
 				wp_enqueue_script( 'jquery-ui-core' );
 				wp_enqueue_script( 'jquery-ui-autocomplete' );
 				wp_enqueue_script( 'jquery-ui-sortable' );
-				wp_enqueue_script( 'wwp-script', WWP_PLUGIN_URL . 'assets/js/admin-script.js', array( 'jquery' ), '1.0', true );
-				wp_enqueue_script( 'wwp-premium-script', WWP_PLUGIN_URL . 'assets/js/premium-script.js', array( 'jquery' ), '1.0', true );
-				wp_enqueue_style('wwp-style', WWP_PLUGIN_URL . 'assets/css/admin-style.css', array(), '1.0' );
-			}
-
-			if ( 'edit-wholesale_user_roles' === get_current_screen()->id ) {
-				$custom_js = "jQuery(document).ready(function($) { $('#name').prop('disabled', true); });";
-				wp_add_inline_script('wwp-script', $custom_js);
-			}
-			
-			wp_localize_script( 'wwp-premium-script', 'wwp_premium_data', array(
-				'ajaxUrl'    => admin_url( 'admin-ajax.php' ),
-				'nonce'      => wp_create_nonce( 'wwp_premium_nonce' ),
-				'wwp_popdata'=> $wwp_pop_data, 
-			) );
-
-			if ( get_current_screen()->id === 'toplevel_page_wwp_wholesale' ) {
-				wp_enqueue_script( 'wwp-bootstrap', WWP_PLUGIN_URL . 'assets/js/bootstrap.min.js' , array( 'jquery' ), '1.0', true );
+				wp_enqueue_script( 'wwp-script', WWP_PLUGIN_URL . 'assets/js/admin-script.js', array( 'jquery' ), '1.7', true );
+				wp_localize_script(
+					'wwp-script',
+					'wwpAdmin',
+					array(
+						'registerRedirectNonce' => wp_create_nonce( 'wwp_register_redirect' ),
+					)
+				);
+				wp_enqueue_style( 'wwp-style', WWP_PLUGIN_URL . 'assets/css/admin-style.css', array(), '1.4' );
 			}
 		}
 		
@@ -121,24 +95,7 @@ if ( !class_exists('WWP_Wholesale_Pricing_Backend') ) {
 				'wwp_wholesale',
 				array( $this, 'wwp_wholesale_page_callback' )
 			);
-
-			add_submenu_page(
-				'wwp_wholesale',
-				esc_html__( 'Wholesale For WooCommerce', 'woo-wholesale-pricing' ),
-				esc_html__( 'Dashboard', 'woo-wholesale-pricing' ),
-				'manage_options',
-				'wwp_wholesale_reports',
-				array( $this, 'wwp_wholesale_reports_callback' )
-			);
 		}
-		
-
-
-		public function wwp_wholesale_reports_callback() {
-			require_once WWP_PLUGIN_PATH . 'demo/class-wwp-wholesale-premium.php';
-		}
-
-
 
 		public function wwp_register_custom_menu_page() {
 			global $submenu;
@@ -148,7 +105,7 @@ if ( !class_exists('WWP_Wholesale_Pricing_Backend') ) {
 				esc_html__( 'User Roles', 'woo-wholesale-pricing' ),
 				'manage_options', 
 				// 'manage_wholesale_user_role',
-				'edit-tags.php?taxonomy=wholesale_user_roles'
+				'edit-tags.php?taxonomy=wwp_wholesale_user_roles'
 				);
 
 			add_submenu_page( 
@@ -168,45 +125,7 @@ if ( !class_exists('WWP_Wholesale_Pricing_Backend') ) {
 				'wwp-registration-setting', 
 				array( $this, 'wwp_wholesale_registration_page_callback' )
 			);
-
-			add_submenu_page( 
-				'wwp_wholesale', 
-				esc_html__( 'Bulk Wholesale Pricing', 'woo-wholesale-pricing' ), 
-				esc_html__( 'Bulk Wholesale Pricing', 'woo-wholesale-pricing' ), 
-				'manage_options', 
-				'wwp-bulk-wholesale-pricing', 
-				array( $this, 'wwp_bulk_wholesale_pricing_callback' )
-			);
-
-			add_submenu_page( 
-				'wwp_wholesale', 
-				esc_html__( 'Import', 'woo-wholesale-pricing' ), 
-				esc_html__( 'Import', 'woo-wholesale-pricing' ), 
-				'manage_options', 
-				'wwp-import-url-feature', 
-				array()
-
-			);
-
-
-			add_submenu_page( 
-				'wwp_wholesale', 
-				esc_html__( 'Export', 'woo-wholesale-pricing' ), 
-				esc_html__( 'Export', 'woo-wholesale-pricing' ), 
-				'manage_options', 
-				'wwp-export-url-feature', 
-				array()
-
-			);   
 		}
-		
-
-		public function wwp_bulk_wholesale_pricing_callback() {
-			echo '<div class="wwwp_bulkk_order">';
-			echo '<img class="wwwp_bl_order" src="' . esc_url( WWP_PLUGIN_URL . 'assets/images/wwp_bulk_order.png' ) . '" >';
-			echo '</div>';
-		}
-
 
 		public function wwp_wholesale_notifications_callback() {
 			?>
@@ -264,8 +183,9 @@ if ( !class_exists('WWP_Wholesale_Pricing_Backend') ) {
 			$registrations = get_option('wwp_wholesale_registration_options');
 			if ( isset($_POST['save_wwp_registration_setting']) ) {
 				if ( isset($_POST['wwp_wholesale_settings_nonce']) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['wwp_wholesale_settings_nonce'] ) ), 'wwp_wholesale_settings_nonce') ) {
-					$register = sanitize_meta('', wp_unslash($_POST), '');
-					$registrations = isset($register['registrations']) ? $register['registrations'] : array();
+					$registrations = isset( $_POST['registrations'] ) && is_array( $_POST['registrations'] )
+						? map_deep( wp_unslash( $_POST['registrations'] ), 'sanitize_text_field' )
+						: array();
 					update_option('wwp_wholesale_registration_options', $registrations);
 				}
 			} 
@@ -280,23 +200,13 @@ if ( !class_exists('WWP_Wholesale_Pricing_Backend') ) {
 					<div class="col-md-12">	
 					<ul class="nav nav-tabs" role="tablist">
 						<li role="presentation" class="section1">
-							<a class="<?php echo esc_attr(wholesale_tab_active('')); ?>" href="<?php echo esc_attr(wholesale_tab_link('')); ?>" role="tab" data-toggle="tab">
+							<a class="<?php echo esc_attr(wwp_wholesale_tab_active('')); ?>" href="<?php echo esc_attr(wwp_wholesale_tab_link('')); ?>" role="tab" data-toggle="tab">
 							<?php esc_html_e('General Settings' , 'woo-wholesale-pricing'); ?>
 							</a>
 						</li>
 						<li role="presentation" class="section2">
-							<a class="<?php echo esc_attr(wholesale_tab_active('default-fields')); ?>" href="<?php echo esc_attr(wholesale_tab_link('default-fields')); ?>" role="tab" data-toggle="tab">
+							<a class="<?php echo esc_attr(wwp_wholesale_tab_active('default-fields')); ?>" href="<?php echo esc_attr(wwp_wholesale_tab_link('default-fields')); ?>" role="tab" data-toggle="tab">
 							<?php esc_html_e('Default Fields' , 'woo-wholesale-pricing'); ?>
-							</a>
-						</li>
-						<li role="presentation" class="section4">
-							<a class="<?php echo esc_attr(wholesale_tab_active('extra-fields')); ?>" href="<?php echo esc_attr(wholesale_tab_link('extra-fields')); ?>" role="tab" data-toggle="tab">
-								<?php esc_html_e('Extra Fields', 'woo-wholesale-pricing'); ?> <span class="bagpro"><?php esc_html_e('Pro', 'woo-wholesale-pricing'); ?></span>
-							</a>
-						</li>
-						<li role="presentation" class="section5">
-							<a class="<?php echo esc_attr(wholesale_tab_active('recaptcha-fields')); ?>" href="<?php echo esc_attr(wholesale_tab_link('recaptcha-fields')); ?>" role="tab" data-toggle="tab">
-								<?php esc_html_e('ReCaptcha', 'woo-wholesale-pricing'); ?> <span class="bagpro"><?php esc_html_e('Pro', 'woo-wholesale-pricing'); ?> </span>
 							</a>
 						</li>
 					</ul>
@@ -304,13 +214,13 @@ if ( !class_exists('WWP_Wholesale_Pricing_Backend') ) {
 				</div>			
 			</div>
 			 
-			<?php if (wholesale_load_form_builder()) { ?>
+			<?php if (wwp_wholesale_load_form_builder()) { ?>
 			
 				<form action="" method="post">
 					<?php wp_nonce_field('wwp_wholesale_settings_nonce', 'wwp_wholesale_settings_nonce'); ?>
 					<div class="container_data">	
 					
-					<table class="form-table" style="display: <?php esc_attr(wholesale_content_tab_active('')); ?>">
+					<table class="form-table" style="display: <?php esc_attr(wwp_wholesale_content_tab_active('')); ?>">
 						<tbody>
 							<tr scope="row">
 								<th><h4><label for=""><?php esc_html_e('Enable Billing Address form Default Fields', 'woo-wholesale-pricing'); ?></label></h4></th>
@@ -336,7 +246,7 @@ if ( !class_exists('WWP_Wholesale_Pricing_Backend') ) {
 							</tr>
 						</tbody>
 					</table>
-					<table class="form-table"  style="display: <?php echo esc_attr(wholesale_content_tab_active('')); ?>">
+					<table class="form-table"  style="display: <?php echo esc_attr(wwp_wholesale_content_tab_active('')); ?>">
 						<tbody>
 							<tr scope="row">
 								<th><h4><label><?php esc_html_e('Enable Shipping Address form Default Fields', 'woo-wholesale-pricing'); ?></label></h4></th>
@@ -364,7 +274,7 @@ if ( !class_exists('WWP_Wholesale_Pricing_Backend') ) {
 					</table>
  
 					 
-					<div id="billing_address_fields" style="display:<?php echo esc_attr(wholesale_content_tab_active('default-fields')); ?>">
+					<div id="billing_address_fields" style="display:<?php echo esc_attr(wwp_wholesale_content_tab_active('default-fields')); ?>">
 					<h3><label for=""><?php esc_html_e('Billing Address form Fields', 'woo-wholesale-pricing'); ?></label></h3>
 					<table class="form-table">
 						<tbody>
@@ -579,7 +489,7 @@ if ( !class_exists('WWP_Wholesale_Pricing_Backend') ) {
 					</table>
 					</div>
 					
-					<div id="shipping_address_fields" style="display:<?php echo esc_attr(wholesale_content_tab_active('default-fields')); ?>;">
+					<div id="shipping_address_fields" style="display:<?php echo esc_attr(wwp_wholesale_content_tab_active('default-fields')); ?>;">
 					<h3><label><?php esc_html_e('Shipping Address form Fields', 'woo-wholesale-pricing'); ?></label></h3>
 					<table class="form-table">
 						<tbody>
@@ -772,11 +682,6 @@ if ( !class_exists('WWP_Wholesale_Pricing_Backend') ) {
 					</table>
 					</div>
 					
-					<div id="wwp_recaptcha_fields_container_data" class="wwp_recaptcha_fields_container_data" style="display:<?php echo esc_attr(wholesale_content_tab_active('recaptcha-fields')); ?>">
-						<img class="wwp_recaptcha_fields_container_data_img" src="<?php echo esc_url( WWP_PLUGIN_URL . 'assets/images/recaptcha.png' ); ?>">
-					</div>
-					</div>
-					
 					<?php if ( ( isset( $_GET['tab'] ) && 'default-fields' === sanitize_text_field( wp_unslash( $_GET['tab'] ) ) ) || ( isset( $_GET['page'] ) && 'wwp-registration-setting' === sanitize_text_field( wp_unslash ( $_GET['page'] ) ) && ! isset( $_GET['tab'] ) ) ) : ?>
 				<div class="save_button_lite_container"><button name="save_wwp_registration_setting" class="custom-button-save-changes" type="submit" value="Save changes"><?php esc_html_e('Save changes', 'woo-wholesale-pricing'); ?></button></div>
 						
@@ -790,16 +695,7 @@ if ( !class_exists('WWP_Wholesale_Pricing_Backend') ) {
 
 			<?php endif; ?>
 				</form>
-				<?php 
-			} else {
-				?>
-				<div class="wwp_extra_fields_container_data" style="display:<?php echo esc_attr(wholesale_content_tab_active('extra-fields')); ?>">	
-					<img class="wwp_extra_fields_container_data_img" src="<?php echo esc_url( WWP_PLUGIN_URL . 'assets/images/extra-fields.png' ); ?>">
-				</div>
-				
-				<?php 
-			}
-			?>
+			<?php } ?>
 			</div>
 			<?php
 		}
@@ -812,8 +708,10 @@ if ( !class_exists('WWP_Wholesale_Pricing_Backend') ) {
 
 			if ( isset($_POST['save-wwp_wholesale']) ) {
 				if ( isset($_POST['wwp_wholesale_register_nonce']) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['wwp_wholesale_register_nonce'] ) ), 'wwp_wholesale_register_nonce') ) {
-					$data = sanitize_meta('', wp_unslash($_POST), '');
-					$settings                             = isset($data['options']) ? $data['options'] : '';
+					$raw_options = isset( $_POST['options'] ) && is_array( $_POST['options'] )
+						? map_deep( wp_unslash( $_POST['options'] ), 'sanitize_text_field' )
+						: array();
+					$settings                             = wwp_sanitize_wholesale_pricing_options( $raw_options );
 					$settings['enable_registration_page'] = isset($settings['enable_registration_page']) ? 'yes' : 'no';
 					$settings['wholesaler_prodcut_only']  = isset($settings['wholesaler_prodcut_only']) ? 'yes' : 'no';
 					$settings['enable_upgrade']           = isset($settings['enable_upgrade']) ? 'yes' : 'no';
@@ -851,12 +749,11 @@ if ( !class_exists('WWP_Wholesale_Pricing_Backend') ) {
 					
 					$tier_pricing = array();
 					
-					if ( isset( $_POST['options']['tier_pricing'] ) && is_array( $_POST['options']['tier_pricing'] ) ) {
+					if ( isset( $raw_options['tier_pricing'] ) && is_array( $raw_options['tier_pricing'] ) ) {
 
-						// Check if the input is set and sanitize it immediately
-						$min_array   = isset( $_POST['options']['tier_pricing']['min'] ) ? array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['options']['tier_pricing']['min'] ) ) : array();
-						$max_array   = isset( $_POST['options']['tier_pricing']['max'] ) ? array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['options']['tier_pricing']['max'] ) ) : array();
-						$value_array = isset( $_POST['options']['tier_pricing']['value'] ) ? array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['options']['tier_pricing']['value'] ) ) : array();
+						$min_array   = isset( $raw_options['tier_pricing']['min'] ) ? (array) $raw_options['tier_pricing']['min'] : array();
+						$max_array   = isset( $raw_options['tier_pricing']['max'] ) ? (array) $raw_options['tier_pricing']['max'] : array();
+						$value_array = isset( $raw_options['tier_pricing']['value'] ) ? (array) $raw_options['tier_pricing']['value'] : array();
 
 						foreach ( $min_array as $key => $value ) {
 							if ( empty( $value ) ) {
@@ -866,9 +763,7 @@ if ( !class_exists('WWP_Wholesale_Pricing_Backend') ) {
 							$tier_pricing[ $key ]['max']   = isset( $max_array[ $key ] ) ? $max_array[ $key ] : '';
 							$tier_pricing[ $key ]['value'] = isset( $value_array[ $key ] ) ? $value_array[ $key ] : '';
 						}
-						update_option('_wwp_wholesale_global_tier_pricing', array_slice( $tier_pricing, 0, 3 ));
-					} else {
-						update_option('_wwp_wholesale_global_tier_pricing', array());
+						update_option( '_wwp_wholesale_global_tier_pricing', array_values( $tier_pricing ) );
 					}
 				}
 			} 
@@ -879,8 +774,9 @@ if ( !class_exists('WWP_Wholesale_Pricing_Backend') ) {
 			$type            = get_option('_wwp_wholesale_type');
 			$qty             = get_option('_wwp_wholesale_min_quantity');    
 			?>
+			<div class="wrap wwp-wholesale-settings-wrap">
 			<form action="" method="post" id="wwp-global-settings">
-				<h2><?php esc_html_e('Wholesale For WooCommerce', 'woo-wholesale-pricing'); ?></h2><hr>
+				<h1><?php esc_html_e('Wholesale For WooCommerce', 'woo-wholesale-pricing'); ?></h1>
 				<?php wp_nonce_field('wwp_wholesale_register_nonce', 'wwp_wholesale_register_nonce'); ?>
 				
 				<div class="tab" role="tabpanel">
@@ -895,12 +791,12 @@ if ( !class_exists('WWP_Wholesale_Pricing_Backend') ) {
 								<a href="javascript:void(0)" role="tab" data-toggle="tab">Wholesale Price Global</a>
 							</li>
 							<li role="presentation" class="section3">
-								<a href="javascript:void(0)" role="tab" data-toggle="tab">Labels</a>
+								<a href="javascript:void(0)" role="tab" data-toggle="tab"><?php esc_html_e( 'Labels', 'woo-wholesale-pricing' ); ?></a>
 							</li>
 						</ul>
 					</div>
 					
-					<div class="col-md-9 col-sm-12">	
+					<div class="col-md-9 col-sm-12 wwp-settings-tab-content">	
 						<div class="tab-content tabs">
 							<div role="tabpanel" class="tab-pane fade" id="section1">
 								<table class="form-table">
@@ -1217,21 +1113,25 @@ if ( !class_exists('WWP_Wholesale_Pricing_Backend') ) {
 													<div class="modal-body">
 														<div class="row_tire">
 															<div class="tire_table_lable lable_first">
-																Starting Quantity 
+																<?php esc_html_e( 'Starting Quantity', 'woo-wholesale-pricing' ); ?>
 															</div>
 															<div class="tire_table_lable lable_secound">
-																Ending Quantity 
-															</div> 
+																<?php esc_html_e( 'Ending Quantity', 'woo-wholesale-pricing' ); ?>
+															</div>
 															<div class="tire_table_lable lable_third">
-																Wholesale Price 
+																<?php esc_html_e( 'Wholesale Price', 'woo-wholesale-pricing' ); ?>
 															</div>
 														</div>
 														<div style="clear:both;"></div>
+														<div id="wwp-tier-rows">
 														<?php
-														for ( $i = 0; $i < 3; $i++ ) :
+														$saved_tiers = wwp_get_global_tier_pricing();
+														$tier_rows   = max( 5, count( $saved_tiers ) );
+														for ( $i = 0; $i < $tier_rows; $i++ ) :
 															wwp_global_tier_pricing_html( $i );
 														endfor;
 														?>
+														</div>
 													</div>
 													<div class="modal-footer">
 													<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
@@ -1289,42 +1189,15 @@ if ( !class_exists('WWP_Wholesale_Pricing_Backend') ) {
 									</tbody>            
 								</table>
 							</div>
-													
 						</div>
 					</div>
 				
 				</div>
 				
 			</div>
-				<p><button name="save-wwp_wholesale" class="button-primary custom-button-save-changes" type="submit" value="Save changes"><?php esc_html_e('Save changes', 'woo-wholesale-pricing'); ?></button></p>
+				<p class="wwp-settings-save-row"><button name="save-wwp_wholesale" class="button-primary custom-button-save-changes" type="submit" value="Save changes"><?php esc_html_e('Save changes', 'woo-wholesale-pricing'); ?></button></p>
 			</form>
-			
-			<style>
-			.pro_container{
-				padding: 10px 20px 20px;
-				background-position: right!important;
-				background-size: 356px!important;
-				background-repeat: no-repeat!important;
-				}
-			a.get_pro_btn {
-				margin-top: 20px;
-				display: block;
-				background: #96588a;
-				padding: 10px 20px;
-				color: #FFF;
-				text-decoration: none;
-				border-radius: 30px;
-				font-weight: bold;
-				font-size: 16px;
-				width: 105px;
-				text-align: center;
-			}
-			a.get_pro_btn:hover{
-				color:#FFF;
-				background:#000;
-			}
-
-			</style>
+			</div>
 			<?php
 		}
 
@@ -1348,6 +1221,10 @@ if ( !class_exists('WWP_Wholesale_Pricing_Backend') ) {
 		 * @version 1.0
 		 */
 		public function wcpp_custom_style() {
+			$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+			if ( ! $screen || 'product' !== $screen->post_type || 'post' !== $screen->base ) {
+				return;
+			}
 			?>
 			<style>
 				.wwp-wholesale-tab_tab a:before {
@@ -1512,19 +1389,23 @@ if ( !class_exists('WWP_Wholesale_Pricing_Backend') ) {
 		 * @return void
 		 */
 		public function register_redirect() {
-		
-			$wwp_get_get_data = wwp_get_get_data();
-			if ( isset($wwp_get_get_data['sample_product']) ) {
+			check_ajax_referer( 'wwp_register_redirect', 'nonce' );
+
+			if ( ! current_user_can( 'manage_options' ) ) {
+				wp_send_json_error( null, 403 );
+			}
+
+			$search = isset( $_GET['name'] ) ? sanitize_text_field( wp_unslash( $_GET['name'] ) ) : '';
+			$post_type = array( 'page', 'product' );
+			if ( isset( $_GET['sample_product'] ) ) {
 				$post_type = array( 'product' );
-			} else {
-				$post_type = array( 'page', 'product' );
 			}
 
 			$args     = array(
 				'posts_per_page' => -1,
 				'post_type'      => $post_type,
 				'post_status'    => 'publish',
-				's'              => wwp_get_get_data( 'name' ),
+				's'              => $search,
 			);
 			$query    = get_posts( $args );
 			$response = array();
@@ -1535,8 +1416,7 @@ if ( !class_exists('WWP_Wholesale_Pricing_Backend') ) {
 					'label' => $post_title,
 				);
 			}
-			echo wp_kses_post( wwp_get_get_data( 'callback' ) . '(' . wp_json_encode( $response ) . ')' );
-			die();
+			wp_send_json( $response );
 		}
 	}
 	new WWP_Wholesale_Pricing_Backend();

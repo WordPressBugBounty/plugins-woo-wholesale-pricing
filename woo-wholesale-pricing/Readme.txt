@@ -1,344 +1,365 @@
-﻿=== Wholesale for WooCommerce ===
+﻿=== Wholesale for WooCommerce – Ultimate AI-Powered B2B Ecommerce Solution – Bulk Order Form, Quotes, & More ===
 Contributors: wpexpertsio
 Tags:  wholesale pricing, dynamic pricing, woocommerce wholesale, wholesale plugin, b2b
 Requires at least: 5.6
-Tested up to: 7.0
-Stable tag: 2.0.6
+Tested up to: 7.1
+Stable tag: 2.0.11
 Requires PHP: 7.4
 License: GPLv3
-License URI: GPLv3
+License URI: https://www.gnu.org/licenses/gpl-3.0.html
+Requires Plugins: woocommerce
 
-Wholesale for WooCommerce Lite enables store owners to create and manage wholesale prices, product and price visibility and much more. 
+Wholesale for WooCommerce is the best B2B WooCommerce plugin for B2B + B2C hybrid stores. Free wholesale & bulk pricing, roles, registration, & more.
 
 == Description ==
 
-🔍 [Live Demo](https://wpedemo.com/wholesale-product-for-woocommerce/) | 📄 [Documentation](https://wpexperts.io/docs/wholesale-for-woocommerce-lite/) |⭐ [Get Pro](https://wpexperts.io/products/wholesale-for-woocommerce-pro/) |
+== WooCommerce B2B Plugin: The First AI-Powered B2B & Wholesale Solution for WooCommerce ==
 
-Wholesale for WooCommerce is an all-around WooCommerce plugin that allows you to display wholesale prices on your WooCommerce store products. However, you must know [what WooCommerce is](https://wpexperts.io/blog/what-is-woocommerce/) first to benefit from this results-driven plugin. Furthermore, why should you develop a new website to sell your wholesale products when you can use Wholesale for WooCommerce to sell retail and wholesale products on the same website?
-You can sign up the customer via a wholesale registration form and then assign them a “Wholesaler” role—it is that simple.
-You can add wholesale pricing to your existing products and each variation of a variable product.
-What’s more exciting for your customers to see they have saved big on a discount? Display the amount they’re saving on your products and create a big-save buzz.
+**Wholesale for WooCommerce** is a complete WooCommerce B2B plugin that lets you sell retail (B2C) and wholesale (B2B) from one store. Add wholesale pricing, tiered bulk pricing, a wholesaler role, and a wholesale registration form for free, then grow into an AI Assistant, a wholesale order form, Request a Quote, and commission-based sales agents with Pro.
 
-### How Does Wholesale for WooCommerce Work? 🎥
-If you want to know how this impressive B2B extension practically works, watch the video tutorial below:
+[Get Wholesale for WooCommerce Pro](https://wpexperts.io/products/wholesale-for-woocommerce-pro/) | [See Live Demo](https://wpedemo.com/wholesale-product-for-woocommerce/)
 
-https://youtu.be/cAYDO1gmwJk
+https://www.youtube.com/watch?v=ErnMvohPuKM
 
-### Wholesale for WooCommerce Standout Features 🚀
+= Why Store Owners Choose This WooCommerce Wholesale Plugin =
 
-**REST API 📡**
-The REST API allows WooCommerce store owners to manage wholesale products and user roles smartly via WordPress REST API authentication. It can be integrated with other services, automating wholesale operations and improving the productivity of WooCommerce stores.
+Your WooCommerce wholesale store should do more than show a discounted price. It should attract approved buyers, protect your margins, raise average order value (AOV), and turn one-time bulk buyers into repeat accounts, without five disconnected plugins and hours of manual admin.
 
-**Tiered Pricing for Wholesale Products 💸**
-Through this impactful feature, small or large businesses can entice their customers with various wholesale prices. They can encourage customers to make purchases in bulk quantities, rewarding large orders and getting huge profits in return.
+This B2B WooCommerce plugin brings wholesale pricing, buyer roles, registration, product visibility, quotes, and bulk ordering into one connected WooCommerce business to business workflow.
 
-**Wholesale User Registration Notification  📧**
-This WooCommerce wholesale plugin allows store owners to send email notifications to users who have submitted their registration requests. It also enables wholesale businesses to establish fruitful relationships with new customers through improved communication. 
-This feature helps businesses inform users about their registration request statuses on time. Potential wholesale customers can reap the benefits of personalized communication, and store admins can streamline their notification processes.
+* **One store, two audiences:** Sell retail and wholesale from the same WooCommerce install. No second website.
+* **Higher AOV on autopilot:** WooCommerce bulk pricing gives buyers a built-in reason to order more.
+* **Right prices, right people:** Wholesale prices stay hidden from guests and show only to approved, logged-in buyers.
+* **Less admin, more selling:** The Pro AI Assistant manages pricing, roles, registrations, products, and quotes from one prompt box.
+* **Built to scale:** REST API and HPOS compatible, so performance holds as wholesale orders grow.
 
-**Compatibility With HPOS (High-Performance Order Storage) ⚡**
-This impressive feature enables wholesale WooCommerce store owners to optimize the storage of order data. By storing order data in a custom structure, they can decrease the load on their WordPress database and significantly enhance database query efficiency.
-Customers can benefit from improved user experience through quicker order processing, faster page load times, and enhanced website responsiveness.
+= Free Features =
 
-**Wholesale for WooCommerce User Experience Features 🛍️**
-User-conducive and Appealing Interface 🎨
-This B2B buyer plugin offers users an attractive, easy-to-use interface. They can easily find all the desired features in one place.
+**Wholesale pricing for WooCommerce**
 
-**Mobile Optimization 📱**
-This B2B for WooCommerce plugin is compatible with mobile devices. Your WooCommerce store will function well on customers’ mobile devices and delight them with an optimized user experience.
+* Fixed or percentage wholesale prices on simple and variable products.
+* Global wholesale pricing option to apply one discount across your whole catalog.
+* Strikethrough retail price and "save price" labels so buyers see exactly how much they save.
 
-**Wholesale for WooCommerce Other Results-Driven Features 🔧**
+**Tiered bulk pricing**
 
-* Add fixed tier pricing and percentage amount type.
-* Add wholesale prices to your products.
-* Wholesale prices are only visible to Wholesaler-role customers.
-* Add wholesale prices to product variations.
-* Display discount amount (save price) with product price.
-* Users can submit their request for a wholesaler role.
-* Activate/deactivate auto-approval of user requests.
-* Hide retail prices from products.
-* Add a percentage amount on wholesale products.
-* Add fixed amounts on wholesale products.
-* Translation using .PO .MO files
-* Users can change the text on the frontend labels.
-* List, retrieve, create, update, and delete wholesale products.
-* List, retrieve, create, update, delete, and batch update wholesale variation.
-* Retrieve and update a general discount.
+* Quantity-based price breaks that reward larger orders automatically.
+* Tier pricing inside global wholesale pricing, with custom quantity ranges.
 
-**Importance of Wholesale for WooCommerce for E-Commerce Businesses 🏬**
+**Wholesaler role and registration**
 
-Whether you manage a small, medium-sized, or large e-commerce business, the B2B pricing plugin can optimize wholesale products and pricing.
+* A dedicated Wholesaler user role.
+* Wholesale registration form on its own page or on the My Account page, with a redirect after signup.
+* Add the form anywhere with a Gutenberg block or shortcode.
+* Auto or manual approval, with a request queue for pending wholesale users.
+* Email notifications for new registrations and wholesale orders.
+* Upgrade existing customers to wholesale users in one click.
 
-This plugin offers the following benefits to businesses of different sizes:
+**Price visibility and margin protection**
 
-**Simple Integration and Customization 🔗**
-The best thing about this B2B pricing plugin is its impressive integration and customization capabilities. Wholesale WooCommerce store owners can effortlessly integrate a private wholesale store into their WooCommerce setups without coding and smartly customize their Wholesale store according to customers’ preferences.
+* Hide prices from guests so only logged-in buyers see them.
+* Show or hide retail price and save price labels.
+* Disable coupons for wholesale users so discounts never stack.
+* Customize frontend labels to match your store.
 
-**Streamlined Wholesale Management 📦**
-This Wholesale e-commerce add-on helps small, medium-sized, and large businesses bulk sell retail and wholesale products to varied target audiences using the same WooCommerce website.
+**Compatibility**
 
-**Higher Sales and Profitability 📈**
-This wholesale product price plugin is suitable for businesses of various sizes that want to attract new customers by offering them wholesale discounts. By doing so, they can easily retain and expand their existing customer bases and considerably increase sales potential, ensuring higher revenues.
+* REST API.
+* HPOS (High-Performance Order Storage).
+* WooCommerce Cart and Checkout Blocks.
+* WPML and Loco Translate.
 
-**Improved Customer Relationships 💬**
-The other crucial benefit of higher sales and profitability is improved customer relationships. When businesses start offering lucrative wholesale discounts and encouraging bulk purchases, customers feel valued and glued to their products. This allows businesses to develop and maintain long-term customer relationships. 
+= Pro: Run Your WooCommerce B2B Store With One AI Prompt =
 
-### Does this Extension have a Pro Version? 🤔
+What if one prompt could run your whole wholesale operation, not just pricing? Wholesale for WooCommerce Pro is the first complete WooCommerce B2B solution with a built-in AI Assistant. Type what you need, and it handles it:
 
-In addition to the free version of Wholesale for WooCommerce, users can benefit from the Pro version, [Wholesale for WooCommerce Pro](https://wpexperts.io/products/wholesale-for-woocommerce/). This version lets users utilize numerous helpful features and make their WooCommerce wholesale stores successful in terms of conversion rates, sales, and revenues.   
+* **Wholesale sales analysis:** Review B2B revenue, orders, AOV, and trends.
+* **Customer insights:** See top buyers, activity, and growth opportunities.
+* **Wholesale pricing rules:** Create, review, or update pricing, including role-based prices for wholesalers, distributors, and VIP buyers.
+* **Roles and registrations:** Create buyer roles, manage signup rules, and approve pending accounts.
+* **Products:** Update products, categories, visibility, and pricing.
+* **Quotes and emails:** Configure Request a Quote, manage submitted quotes, and adjust B2B email notifications.
 
-**What Makes the Plugin’s Pro Version Different from Other WooCommerce Wholesale Plugins? ⭐**
+It does not just execute, it advises. Ask what is driving revenue and get answers pulled from your own store data, plus recommendations on what to change and why.
 
-Its pro version has impressive features that suit small, medium-sized, and large businesses. These powerful features are divided into sub-categories below:
+**Works with Claude, ChatGPT, and Gemini.** Connect your preferred model with an API key. Switch engines anytime without reconfiguring your store.
 
-**Custom User Roles & Role-Based Pricing 🎛️**
+**You choose how much control the AI gets:**
 
-* Create and manage multiple wholesale user roles;
-* Manage wholesale prices for single or variable products with ease;
-* Define different prices and discounts for wholesale customers as per their user role;
-* Control product visibility (control product visibility settings specifically for wholesale user roles);
-* Global-based, category-based, and product-based discounts;
-* Filter and sort orders from wholesalers and retailers;
-* Support for simple or variable products;
-* Import/Export CSV with wholesale products and prices.
+* **Suggest Only:** The AI recommends changes; you apply them manually.
+* **Apply After Approval:** The AI prepares changes; you confirm before they go live.
+* **Auto Apply:** The AI executes instantly.
 
-**Wholesale Registration Form 📝**
+Every AI action is logged, and supported changes can be rolled back within the configured window.
 
-* Advanced registration form builder with drag-and-drop functionality;
-* Add lists, autocomplete, date, checkboxes, radio buttons, and other selectable options;
-* Add and edit headings, text paragraphs, and text areas;
-* Customize input and extra fields – Help Text, Placeholder, Label, Name, Value, and Max Length.
-* Approve/Reject registration requests – Manually or Automatically;
-* Email notifications to the admin and user after the approval/rejection of the registration request;
-* Override WooCommerce’s default registration form with the advanced wholesale registration form;
-* Add a confirm password field to your registration form.
-* Send order notifications or custom emails to specific user roles.
-* Embed your registration form on any page or post using a shortcode;
-* Custom CSS option in the registration form;
-* Add custom fields on the My Account & Checkout page registration form.
+= Pro: Advanced WooCommerce Wholesale Pricing and Discounts =
 
-**Private Store for Wholesale Customers 🔒**
+* Global, category, and product-level wholesale prices per role, with overrides where you need them.
+* Multiple price tiers per product, per category, or across your catalog. Tier pricing takes priority over flat wholesale prices automatically.
+* Cart-based discounts by total cart quantity or subtotal, with a fallback discount for buyers who do not reach a tier.
+* Completely different cart rules for each wholesale role.
 
-* Hide wholesale prices and products for non-logged-in or guest users on the shop page;
-* Restrict access and control who can view your wholesale store;
-* Enable password protection on your wholesale-only store;
-* Hide wholesale prices and products for certain users or user roles;
-* Optionally restrict any product category’s visibility;
-* Disable coupon codes for wholesale customers so only retailers can use them;
-* Restrict product visibility for specific customers so that items can be purchased by retail customers only;
-* Restrict product visibility from single or multiple wholesale user roles;
-* Restrict product category visibility – save time from customizing product visibility settings individually;
+= Pro: WooCommerce Wholesale Order Form (Product Table) =
 
-**Tiered Pricing for Wholesale Customers 📊**
+Give B2B buyers a fast WooCommerce wholesale order form to browse, search, filter, and buy many products from one page instead of opening product pages one at a time.
 
-* Create tiered pricing rules for products and categories;
-* Create tiered pricing rules for simple and variable products;
-* Apply tiered pricing rules globally;
-* Enable or disable tiered pricing rules;
-* Add a discount value to each rule;
-* Set fixed or percentage-based discounts;
-* Set minimum and maximum quantity range for each tier;
-* Add tiered pricing rules for simple and variable products;
-* Highlight pricing blocks on the product page when rules are applied;
-* Add a pricing table with dependency on product quantities;
-* Tiered pricing rules are auto-detected and applied;
+* Searchable, filterable tables with drag-and-drop columns: SKU, image, stock, price, categories, attributes, quick view, and Add to Cart.
+* Quantity controls with support for variable and grouped products.
+* Built-in Mini Cart, one-page checkout, responsive layouts, and role-based table access.
 
-**Tax, Shipping & Payment Management 💳**
+A product table removes the friction between "I need 40 SKUs" and a completed checkout.
 
-* Tax-Exemption (exempt wholesale user roles from paying taxes);
-* Tax ID option in Billing Address;
-* Enable or disable payment methods as per user role;
-* Enable or disable shipping methods as per user role;
+= Pro: Built-In Request a Quote (RFQ) =
 
-**Other Impactful Features 🔧**
+Let wholesale buyers negotiate before they buy. No separate quote extension needed.
 
-* Set minimum order quantity limits as per your requirements;
-* Add-to-cart minimum quantity restrictions;
-* Set minimum order quantity limits as per your requirements.
-* “Retailer to Wholesaler” upgrade option on My Account page.
-* Cart Total Discount can be applied to the Cart total by setting the minimum cart amount and discount value.
-* Admin can manually add wholesale products to a customer’s order.
+* Add to Quote buttons controlled by role, user, product, category, or tag.
+* A quote basket where buyers submit their own offered price (Name Your Price).
+* Branded, downloadable quote PDFs and automated quote emails.
+* Seven quote statuses (Draft, New, Quoted, Accepted, Rejected, Expired, Converted), and one-click conversion of accepted quotes into WooCommerce orders.
 
-**Wholesale for WooCommerce Compatibility 🔄**
+= Pro: Commission-Based Sales Agents =
 
-It is compatible with a notable plugin, [Currency Switcher for WooCommerce](https://wpexperts.io/products/currency-switcher-for-woocommerce/). It is also compatible with other plugins, such as WooCommerce Subscriptions, Quote for WooCommerce, Sales Agent for WooCommerce, and Product Vendors.
+Scale wholesale accounts without hiring in-house account managers.
 
-Furthermore, it supports other impactful plugins, including Advanced Order Notes for WooCommerce, Smart Product Bundles for WooCommerce, B2B Invoice Payment Method for WooCommerce, Delivery * Options for WooCommerce, LOCO Translate, Conditional Fees for WooCommerce, WooCommerce Pre Orders, Bulk Variation Forms, and WPML.
+* Assign a default agent or link a specific agent to any wholesale customer.
+* Commission rules by product, category, or agent, as a percentage or fixed amount.
+* A self-service agent dashboard for customers, orders, commissions, and payouts inside My Account.
+* Agents place orders with full wholesale pricing applied, and you pay out via PayPal or Bank Transfer.
+* Front-end agent applications with an admin approval queue.
 
-== Requirements 💻 ==
-* WooCommerce Version 4.0+
-* WordPress Version 5.6+
-* PHP Version 7.4+
+= Pro: Unlimited Roles, Customer-Specific and Group Pricing =
 
-== How to Get Started ==
-Go to Plugins > Add New.
-1. Type in the name \"WooCommerce Wholesale Pricing\" in Search Plugins box
-2. Find the \"WooCommerce Wholesale Pricing\" Plugin you wish to install.
-3. Click Install Now to install the WordPress Plugin.
-4. The resulting installation screen will list the installation as successful or note any problems during the install.
-If successful, click Activate Plugin to activate it, or return to plugin installer for further actions.
+* Create unlimited roles such as Wholesaler, Distributor, Reseller, or VIP, each with its own pricing.
+* Set customer-specific pricing for key accounts and group discounts for segments.
+* Assign a default role on registration and send group announcements.
 
+= Pro: Private Wholesale Store =
+
+* Hide your catalog, prices, and checkout behind approved-buyer access.
+* Control product visibility globally, by category, by product, and by role.
+* Show price teasers to guests to drive more wholesale registrations.
+
+= Pro: Tax, Shipping, Payments, and Order Rules by Role =
+
+* Full tax exemption or reduced and zero-rate tax classes per role.
+* Restrict shipping methods and payment gateways per role, and add custom wholesale payment methods.
+* Minimum order quantity, minimum subtotal, and step (pack) quantity rules to keep orders genuinely wholesale.
+
+= Pro: Advanced Registration Form Builder =
+
+* Drag-and-drop builder with 10 field types, Tax ID capture, file uploads, and confirm password.
+* reCAPTCHA v2 and v3, post-registration redirect, and a role selection dropdown.
+
+= Pro: Wholesale Dashboard and Tools =
+
+* Net revenue, gross revenue, and AOV with date filters from today to a custom range.
+* Top wholesale customers, best-selling products, and recent order statuses.
+* CSV import and export, requisition lists, and WooCommerce Subscriptions support for recurring orders.
+
+= Free vs Pro: Which Should You Choose? =
+
+Start with the free version if you need a lightweight WordPress wholesale plugin: wholesale prices, tiered bulk pricing, a wholesaler role, and an approval-based registration form. Upgrade to [Pro](https://wpexperts.io/products/wholesale-for-woocommerce-pro/) when you need the AI Assistant, the product table order form, Request a Quote, sales agents, unlimited roles, a private store, or role-based tax, shipping, and payment rules. All settings carry over when you upgrade.
+
+= Who Is It Built For? =
+
+* **Manufacturers and suppliers:** Bulk pricing for distributors, with separate domestic and international rates.
+* **Distributors and wholesalers:** A WooCommerce distributor plugin with custom pricing tiers and order minimums that protect margins.
+* **Retailers with wholesale clients:** Run B2B and B2C from one store with separate pricing and access.
+* **Industrial equipment providers:** Role-based pricing and order restrictions for authorized buyers.
+* **Beauty, health, and FMCG brands:** Exclusive wholesale rates for salons, clinics, and retail partners.
+* **Food and beverage suppliers:** Tiered pricing and quantity discounts for restaurants and cafes.
+* **Sales-rep-based B2B stores:** Assign customers to agents and track commission-based orders.
+* **Agencies building B2B portals:** A complete B2B WordPress solution with pricing, quotes, AI, product tables, and agents in one setup.
+
+= Real-World Use Cases =
+
+1. **Bulk discounts by category:** 10% off Category X for 1 to 20 units, 15% off for 21+. Buyers chase the next tier, so AOV rises.
+2. **Customer-specific pricing:** Give a verified key account a flat 12% across all products.
+3. **Quote-based bulk orders:** A distributor adds 200 units to a quote basket and submits a desired price before ordering.
+4. **Minimum order requirement:** Buyers must reach $500 or 20 units before wholesale prices apply.
+5. **Commission-based agents:** A Gold-tier agent earns 10% on five assigned accounts as they place orders.
+6. **Recurring wholesale orders:** Monthly restocks for cafes or salons through WooCommerce Subscriptions.
+
+= Works Better Together =
+
+Build your own WooCommerce wholesale and B2B plugin bundle by pairing Pro with our companion plugins:
+
+* [B2B Invoice Payment Method](https://wordpress.org/plugins/invoice-payment-gateway-for-woocommerce/): Let approved buyers check out now and pay later by invoice.
+* [Bulk Order Form](https://woocommerce.com/products/bulk-order-form-for-woocommerce/): Give buyers another fast way to order many products at once.
+* [Sales Agent for WooCommerce](https://woocommerce.com/products/sales-agent-for-woocommerce/): Extend your agent setup with more commission tools.
+* [Currency Switcher for WooCommerce](https://woocommerce.com/products/currency-switcher-for-woocommerce/): Show wholesale prices in your buyer's local currency.
+
+Pro also works with WooCommerce Subscriptions, Product Add-ons, Product Bundles, Mix and Match, WooCommerce Pre-Orders, and reCAPTCHA for WooCommerce.
+
+= What Store Owners Say =
+
+> "They managed to sort out the issue within 24 hours and it was a complex one. Great service!"
+
+> "This plugin has been super helpful for managing orders from our wholesale customers. Support has always been great and super fast!"
+
+> "It works very well for managing B2B customers, pricing, and registration… Highly recommended for anyone running a WooCommerce wholesale store."
+
+= Start Selling Wholesale Today =
+
+Install the free plugin, set your wholesale prices, add your registration form, and approve your first buyers. No second website required. When you are ready to scale, [upgrade to Pro](https://wpexperts.io/products/wholesale-for-woocommerce-pro/).
+
+== Installation ==
+
+= Minimum Requirements =
+
+* WordPress 5.6 or higher
+* WooCommerce 4.0 or higher
+* PHP 7.4 or higher
+
+= Automatic Installation =
+
+1. In your WordPress admin, go to Plugins > Add New.
+2. Search for "Wholesale for WooCommerce".
+3. Click Install Now, then Activate.
+
+= Manual Installation =
+
+1. Download the plugin ZIP file from [here](https://wordpress.org/plugins/woo-wholesale-pricing/).
+2. Go to Plugins > Add New > Upload Plugin and upload the ZIP.
+3. Click Install Now, then Activate.
+
+= Quick Setup =
+
+1. Go to WooCommerce > Wholesale Pricing and set your global wholesale price (fixed or percentage).
+2. Add tier pricing if you want quantity-based discounts.
+3. Add the wholesale registration form to a page with the Gutenberg block or shortcode.
+4. Choose auto or manual approval, then approve your first wholesale buyers.
 
 == Frequently Asked Questions ==
 
-= Can I customize the wholesale registration form? =
+= What is Wholesale for WooCommerce? =
 
-You can easily customize the wholesale registration form using the engaging yet result-oriented WooCommerce B2B plugin.
+It is a WooCommerce B2B and wholesale plugin that adds wholesale pricing, tiered bulk pricing, a wholesaler role, and a wholesale registration form to your existing WooCommerce store, so you can sell retail and wholesale from one site. Pro adds an AI Assistant, a product table, Request a Quote, and sales agents.
 
-= Can we upgrade the free version of Wholesale for WooCommerce to the pro version? =
+= Can I use WooCommerce for B2B? =
 
-You can upgrade your current free version to the pro version anytime. The wholesale plugin pro version should be your preferred choice if you want to enhance the existing functionality of your wholesale WooCommerce store.
+Yes. WooCommerce handles B2B well once you add wholesale-specific features like role-based pricing, buyer approval, and bulk discounts. This plugin adds those features without a separate B2B platform or a second website.
 
-= Does Wholesale for WooCommerce offer support? =
+= Is there a free version? =
 
-Wholesale for WooCommerce offers robust and timely customer support, enabling users to resolve installation and troubleshooting issues.
+Yes. The free version includes wholesale pricing, tiered bulk pricing, price hiding for guests, the wholesaler role, and a registration form with approval. The AI Assistant, Product Table, Request a Quote, and Sales Agents are Pro features.
 
-= Is it possible for wholesale store owners to hide retail prices from products? =
+= How do I set WooCommerce wholesale prices? =
 
-Wholesale for WooCommerce enables wholesale store admins and owners to hide retail prices from customers. This will encourage customers to benefit from wholesale products, make large orders, and save money. 
+Go to WooCommerce > Wholesale Pricing and set a fixed or percentage discount globally. You can also set wholesale prices on individual simple and variable products. Pro adds category-level pricing, pricing per role, and customer-specific pricing.
 
-= Can we upgrade the free version of Wholesale for WooCommerce to the pro version? =
+= Does it support WooCommerce bulk pricing and quantity discounts? =
 
-You can upgrade your current free version to the pro version anytime. The wholesale plugin pro version should be your preferred choice if you want to enhance the existing functionality of your wholesale WooCommerce store.
+Yes. Tiered bulk pricing is included in the free version. Pro adds multiple tiers per product or category, cart-based discounts, and different rules for each wholesale role.
 
+= Does the plugin include an AI Assistant? =
+
+Yes, in Pro. It manages wholesale pricing, roles, registrations, products, and quotes through natural-language prompts and works with Claude, ChatGPT, and Gemini.
+
+= Can I control what the AI is allowed to do? =
+
+Yes. Choose Suggest Only, Apply After Approval, or Auto Apply. Every action is logged and supported changes are reversible.
+
+= Can I run B2B and B2C from the same store? =
+
+Yes. Retail and wholesale run from one WooCommerce install with separate pricing, visibility, and access.
+
+= Is there a WooCommerce wholesale order form? =
+
+Yes, in Pro. The Product Table lets buyers search, filter, and add many products from a single page, with optional one-page checkout.
+
+= Does it support Request a Quote? =
+
+Yes, in Pro. Buyers add products to a quote basket, submit their own offered price, receive a quote PDF, and you convert accepted quotes into WooCommerce orders.
+
+= Can sales agents place orders for their customers? =
+
+Yes, in Pro. Assign commission-based agents, let them order with wholesale pricing applied, and pay out commissions via PayPal or Bank Transfer.
+
+= Is it compatible with HPOS and Checkout Blocks? =
+
+Yes. The plugin is compatible with High-Performance Order Storage (HPOS) and the WooCommerce Cart and Checkout Blocks.
+
+= Can I upgrade from free to Pro without losing data? =
+
+Yes. All wholesale pricing and settings are preserved when you upgrade.
 
 == Screenshots ==
-1. wholesale-for-woocommerce-plugin-general-settings-tab
-2. wholesale-for-woocommerce-plugin-wholesale-price-global-tab
-3. label-tab-in-b2b-wholesale-plugin
-4. wholesale-for-woocommerce-general-settings-in-the-registration-settings-menu
-5. wholesale-user-requests-in-wholesale-b2b-plugin
-6. new-user-registration-notification-feature-in-wholesale-for-woocommerce
-7. default-fields-in-registration-settings-in-wholesale-for-woocommerce
+
+1. B2B Sales Dashboard & Reports.
+2. Run Your B2B + B2C Store Smarter with AI Powered.
+3. Grow your B2B Store with Sales Agents.
+4. Turn Quotes into Orders Faster.
+5. Bulk edits in one go.
+6. Make exclusive Wholesale users.
 
 == Changelog ==
 
-2.0.6
-Fix - Authenticated (Author+) Privilege Escalation via `user_role_set` Parameter
+= 2.0.11 =
+* Fixed - Wholesale products REST response no longer divides by a zero regular price.
+* Fixed - Global tier settings show every stored tier, so saving the form keeps tiers beyond the first five rows.
+* Updated - Wholesale product tab icon style loads only on the product editor.
 
-2.0.5
-Fix - When Non wholesaler goes to checkout they can see wholeslae price.
-Updated - Tested upto WordPress 7.0
-Updated - Tested upto WooCommerce 10.6 
+= 2.0.10 = 
+Fixed - Division by zero and empty max() when wholesale savings are calculated for zero-priced products.
+Removed - Bootstrap JS; tier pricing modal uses admin scripts instead.
+Updated - Tested up to WordPress 7.1 (readme).
 
-2.0.4
-Updated - Code Optimization.
+= 2.0.9 =
+* Updated - readme.txt.
 
-2.0.3
-Updated - Code Optimization.
+= 2.0.8 = 
+* Updated - Global quantity tiers are limited to three in save, display, and pricing.
+* Updated - The free plugin uses a single wholesaler role.
+* Updated - Tested up to WordPress 7.1.4.
+* Removed - Unused Bootstrap 4.5.2 file. Prefixed AJAX action and wholesale role taxonomy.
 
-2.0.2
-Updated - WC Tested upto 10+
-Updated - WordPress Tested upto 6.8.2
+= 2.0.7 =
+* Fixed - WordPress.org readme metadata (Tested up to, License URI).
+* Removed - Premium demo template from the free package; simplified Dashboard screen.
+* Removed - Unused duplicate Bootstrap JavaScript file.
+* Updated - Bootstrap JavaScript to 4.6.2.
+* Updated - Tested up to WordPress 7.1
 
-2.0.1
-Fix - When Plugin Activate.
+= 2.0.6 =
+* Fix: Authenticated (Author+) privilege escalation via the user_role_set parameter.
 
-2.0 
-NEW - REST API
-NEW - Tier Pricing in Global Wholesale Pricing
-NEW - Order Notification Email
-NEW - Wholesale Registration on My Account Page
-New - Wholesale Registration Page redirect
-NEW - Hide Price Option
-NEW - Disable Auto Approval Wholesale User
-NEW - Wholesale User Add Requests
-NEW - Hide Retail Price and Save Price Labels
-NEW - Disabled Coupons for Wholesale User
-NEW - Upgrade Customer to Wholesale User
-NEW - Wholesale Pricing Global Option
-NEW - New User Registration Notification
-NEW - Wholesale Registration Form
+= 2.0.5 =
+* Updated: Optimized readme.txt with improved SEO, tags, FAQ, and description structure.
 
-= 1.8.4 =
-* WooCommerce Compatibility: Now tested up to WooCommerce 9.7.1.
-* Additional Shipping Methods: Added a new multiselect setting that lets admins choose extra shipping methods (pulled dynamically from shipping zones) to display alongside “Free Shipping” and “Local Pickup.”
-* Filter Priority Change: Increased the priority of shipping method filters from 10 to 99 to ensure compatibility with other plugins.
+= 2.0.4 =
+* Updated: Code optimization.
 
-= 1.8.3 =
-* Fix: Updated method_id check to account for WooCommerce's change from local_pickup to pickup_location, while maintaining backward compatibility with previous WooCommerce versions.
+= 2.0.3 =
+* Updated: Code optimization.
 
-= 1.8.2 =
-* Tested for WordPress 6.7.1
-* Tested for WooCommerce 9.5.2
+= 2.0.2 =
+* Updated: WC tested up to 10+.
+* Updated: WordPress tested up to 6.8.2.
 
-= 1.8.1 =
-* Updated banner and screenshots.
-* Fixed SVN and stable tag issues.
-* Revised the readme.txt file.
+= 2.0.1 =
+* Fix: Plugin activation issue.
 
-= 1.8 =
-* New - Refactor code to use classes [#2](https://github.com/RiaanKnoetze/wc-hide-shipping-methods/issues/2)
-* New - Add admin dependency notice when WooCommerce is disabled [#8](https://github.com/RiaanKnoetze/wc-hide-shipping-methods/issues/8)
-* New - Add plugin action links for easy access to settings page [#1](https://github.com/RiaanKnoetze/wc-hide-shipping-methods/issues/1)
-* Fix - Display all free shipping methods instead of just the first matched one [#3](https://github.com/RiaanKnoetze/wc-hide-shipping-methods/issues/3)
-* Tweak - Add fallback values when checking plugin options [#2](https://github.com/RiaanKnoetze/wc-hide-shipping-methods/issues/7)
-* Tweak - Add Local Pickup compatibility notice [#9](https://github.com/RiaanKnoetze/wc-hide-shipping-methods/issues/9)
+= 2.0 =
+* NEW: REST API.
+* NEW: Tier pricing in global wholesale pricing.
+* NEW: Order notification email.
+* NEW: Wholesale registration on My Account page.
+* NEW: Wholesale registration page redirect.
+* NEW: Hide price option.
+* NEW: Disable auto approval for wholesale users.
+* NEW: Wholesale user add requests.
+* NEW: Hide retail price and save price labels.
+* NEW: Disable coupons for wholesale users.
+* NEW: Upgrade customer to wholesale user.
+* NEW: Wholesale pricing global option.
+* NEW: New user registration notification.
+* NEW: Wholesale registration form.
 
-= 1.7 =
-* New - Add HPOS compatibility
-* New - Add Cart/Checkout block compatibility
-
-= 1.6 =
-* New - Refactored code with guard clauses for better readability.
-* New - Updated plugin and contributor information.
-* New - Added PHP compatibility notices
-* New - Added WooCommerce version compatibility notices
-* New - Added localizations and translations
-* Tweak - Updated readme file
-* Tweak - Shortened function names for improved code clarity.
-
-= 1.5 = 
-* Tested for WordPress 5.8.1.
-* Tested for WooCommerce 5.6.0.
-* Updated readme.txt file.
-* Updated version numbers.
-
-= 1.4 = 
-* Tested for WordPress 5.4.2.
-* Tested for WooCommerce 4.2.0.
-* Updated readme.txt file.
-* Updated version numbers.
-* Updated author URI.
-
-= 1.3 = 
-* Tested for WordPress 4.7.4.
-* Tested for WooCommerce 3.0.4.
-* Updated readme.txt file.
-* Updated version number.
-
-= 1.2 = 
-* Updated assets.
-* Updated readme.txt file.
-
-= 1.1 = 
-* Resolved "2019 years ago" issue.
-
-= 1.0 =  
-* Initial release.
+[View full changelog](https://plugins.trac.wordpress.org/log/woo-wholesale-pricing/)
 
 == Upgrade Notice ==
 
-= 1.6 =
-* This version includes code refactoring, shortened function names, and updated contributor information. It's recommended to update for a better development experience and compatibility.
-
-= 1.5 = 
-* Tested with the latest versions of WordPress and WooCommerce. Recommended update for compatibility.
-
-= 1.4 = 
-* Tested with WordPress 5.4.2 and WooCommerce 4.2.0. Compatibility update.
-
-= 1.3 = 
-* Compatibility tested with WordPress 4.7.4 and WooCommerce 3.0.4.
-
-= 1.2 = 
-* Updated assets and documentation.
-
-= 1.1 = 
-* Resolved "2019 years ago" issue. Important update.
-
-= 1.0 =
-* Initial release.
-
-== Upgrade Notice ==
-Always try to keep your plugin update so that you can get the improved and additional features added to this plugin till the moment.
+= 2.0.6 =
+Security release: fixes an authenticated (Author+) privilege escalation issue. Please update immediately.

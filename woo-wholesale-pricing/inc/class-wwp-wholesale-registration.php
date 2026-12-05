@@ -15,13 +15,14 @@ if ( !class_exists('Wwp_Wholesale_Pricing_Registration') ) {
 			add_action( 'woocommerce_register_form_end', array( $this, 'wwp_wholesale_registeration' ) );
 			$this->registratio_process();
 		}
-		public function registratio_process() { 
+		public function registratio_process() {
 
-			if ( isset($_POST['wwp_register']) ) {
-				if ( isset($_POST['wwp_wholesale_registrattion_nonce']) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['wwp_wholesale_registrattion_nonce'] ) ), 'wwp_wholesale_registrattion_nonce') ) {
-					$this->errors = $this->wwp_register_wholesaler();
-				 
-				}
+			if ( ! isset( $_POST['wwp_wholesale_registrattion_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['wwp_wholesale_registrattion_nonce'] ) ), 'wwp_wholesale_registrattion_nonce' ) ) {
+				return;
+			}
+
+			if ( isset( $_POST['wwp_register'] ) ) {
+				$this->errors = $this->wwp_register_wholesaler();
 			}
 		}
 		public function wwp_registration_form() {
@@ -103,17 +104,17 @@ if ( !class_exists('Wwp_Wholesale_Pricing_Registration') ) {
 					$nonce = wp_create_nonce('wwp_wholesale_registrattion_nonce');
 					?>
 					<input type="hidden" name="wwp_wholesale_registrattion_nonce" value="<?php echo esc_attr($nonce); ?>">
-					<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
+					<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( wwp_registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
 						<label for="wwp_wholesaler_username"><?php esc_html_e('Username', 'woo-wholesale-pricing'); ?><span class="required">*</span></label>
 						<input type="text" name="wwp_wholesaler_username" id="wwp_wholesaler_username" value="<?php echo esc_attr($username); ?>" required>
 					</<?php wwp_elements('p'); ?>>
 					
-					<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
+					<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( wwp_registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
 						<label for="wwp_wholesaler_email"><?php esc_html_e('Email', 'woo-wholesale-pricing'); ?><span class="required">*</span></label>
 						<input type="email" name="wwp_wholesaler_email" id="wwp_wholesaler_email" value="<?php echo esc_attr($email); ?>" required>
 					</<?php wwp_elements('p'); ?>>
 					
-					<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
+					<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( wwp_registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
 						<label for="wwp_wholesaler_password"><?php esc_html_e('Password', 'woo-wholesale-pricing'); ?><span class="required">*</span></label>
 						<input type="password" name="wwp_wholesaler_password" id="wwp_wholesaler_password"  minlength="8" required>  
 					</<?php wwp_elements('p'); ?>>
@@ -125,7 +126,7 @@ if ( !class_exists('Wwp_Wholesale_Pricing_Registration') ) {
 						<?php 
 						if ( isset($registrations['enable_billing_first_name']) && 'yes' === $registrations['enable_billing_first_name'] ) {  
 							?>
-							<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
+							<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( wwp_registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
 								<label for="wwp_wholesaler_fname"> <?php echo !empty($registrations['billing_first_name']) ? esc_html($registrations['billing_first_name'] ) : esc_html__('First Name', 'woo-wholesale-pricing'); ?> <span class="required">*</span></label>
 								<input type="text" name="wwp_wholesaler_fname" id="wwp_wholesaler_fname" value="<?php echo esc_attr($fname); ?>" required>
 							</<?php wwp_elements('p'); ?>>
@@ -134,7 +135,7 @@ if ( !class_exists('Wwp_Wholesale_Pricing_Registration') ) {
 						}
 						if ( isset($registrations['enable_billing_last_name']) && 'yes' === $registrations['enable_billing_last_name'] ) { 
 							?>
-							<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
+							<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( wwp_registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
 								<label for="wwp_wholesaler_lname"><?php echo !empty($registrations['billing_last_name']) ? esc_html($registrations['billing_last_name'] ) : esc_html__('Last Name', 'woo-wholesale-pricing'); ?> <span class="required">*</span></label>
 								<input type="text" name="wwp_wholesaler_lname" id="wwp_wholesaler_lname" value="<?php echo esc_attr($lname); ?>" required>
 							</<?php wwp_elements('p'); ?>>
@@ -143,7 +144,7 @@ if ( !class_exists('Wwp_Wholesale_Pricing_Registration') ) {
 						}
 						if ( isset($registrations['enable_billing_company']) && 'yes' === $registrations['enable_billing_company'] ) { 
 							?>
-							<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
+							<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( wwp_registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
 								<label for="wwp_wholesaler_company"><?php echo !empty($registrations['billing_company']) ? esc_html($registrations['billing_company']) : esc_html__('Company', 'woo-wholesale-pricing'); ?> <span class="required">*</span></label>
 								<input type="text" name="wwp_wholesaler_company" id="wwp_wholesaler_company" value="<?php echo esc_attr($company); ?>"  required>
 							</<?php wwp_elements('p'); ?>>
@@ -152,7 +153,7 @@ if ( !class_exists('Wwp_Wholesale_Pricing_Registration') ) {
 						}
 						if ( isset($registrations['enable_billing_address_1']) && 'yes' === $registrations['enable_billing_address_1'] ) { 
 							?>
-							<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
+							<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( wwp_registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
 								<label for="wwp_wholesaler_address_line_1"><?php echo !empty($registrations['billing_address_1']) ? esc_html( $registrations['billing_address_1'] ) : esc_html__('Address line 1', 'woo-wholesale-pricing'); ?> <span class="required">*</span></label>
 								<input type="text" name="wwp_wholesaler_address_line_1" id="wwp_wholesaler_address_line_1" value="<?php echo esc_attr($addr1); ?>" required>
 							</<?php wwp_elements('p'); ?>>
@@ -161,7 +162,7 @@ if ( !class_exists('Wwp_Wholesale_Pricing_Registration') ) {
 						}
 						if ( isset($registrations['enable_billing_address_2']) && 'yes' === $registrations['enable_billing_address_2'] ) { 
 							?>
-							<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
+							<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( wwp_registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
 								<label for="wwp_wholesaler_address_line_2"><?php echo !empty($registrations['billing_address_2']) ? esc_html( $registrations['billing_address_2'] ) : esc_html__('Address line 2 (optional)', 'woo-wholesale-pricing'); ?></label>
 								<input type="text" name="wwp_wholesaler_address_line_2" id="wwp_wholesaler_address_line_2" value="<?php echo esc_attr($wwp_wholesaler_address_line_2); ?>">
 							</<?php wwp_elements('p'); ?>>
@@ -170,7 +171,7 @@ if ( !class_exists('Wwp_Wholesale_Pricing_Registration') ) {
 						}
 						if ( isset($registrations['enable_billing_city']) && 'yes' === $registrations['enable_billing_city'] ) { 
 							?>
-							<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
+							<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( wwp_registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
 								<label for="wwp_wholesaler_city"><?php echo !empty($registrations['billing_city']) ? esc_html($registrations['billing_city']) : esc_html__('City', 'woo-wholesale-pricing'); ?><span class="required">*</span></label>
 								<input type="text" name="wwp_wholesaler_city" id="wwp_wholesaler_city" value="<?php echo esc_attr($wwp_wholesaler_city); ?>" required>
 							</<?php wwp_elements('p'); ?>>
@@ -179,7 +180,7 @@ if ( !class_exists('Wwp_Wholesale_Pricing_Registration') ) {
 						}
 						if ( isset($registrations['enable_billing_post_code']) && 'yes' === $registrations['enable_billing_post_code'] ) { 
 							?>
-							<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
+							<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( wwp_registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
 								<label for="wwp_wholesaler_post_code"><?php echo !empty($registrations['billing_post_code']) ? esc_html($registrations['billing_post_code']) : esc_html__('Postcode / ZIP', 'woo-wholesale-pricing'); ?> <span class="required">*</span></label>
 								<input type="text" name="wwp_wholesaler_post_code" id="wwp_wholesaler_post_code" value="<?php echo esc_attr($wwp_wholesaler_post_code); ?>" required>
 							</<?php wwp_elements('p'); ?>>
@@ -188,7 +189,7 @@ if ( !class_exists('Wwp_Wholesale_Pricing_Registration') ) {
 						}
 						if ( isset($registrations['enable_billing_country']) && 'yes' === $registrations['enable_billing_country'] ) { 
 							?>
-							<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
+							<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( wwp_registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
 							<?php
 								woocommerce_form_field(
 									'billing_country', array(
@@ -208,7 +209,7 @@ if ( !class_exists('Wwp_Wholesale_Pricing_Registration') ) {
 						}
 						if ( isset($registrations['enable_billing_state']) && 'yes' === $registrations['enable_billing_state'] ) { 
 							?>
-							<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
+							<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( wwp_registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
 								<label for="wwp_wholesaler_state"><?php echo !empty($registrations['billing_state']) ? esc_html($registrations['billing_state']) : esc_html__('State / County or state code', 'woo-wholesale-pricing'); ?> <span class="required">*</span></label>
 								<input type="text" name="wwp_wholesaler_state" id="wwp_wholesaler_state" value="<?php echo esc_attr($wwp_wholesaler_state); ?>" required>
 							<!--	<<?php wwp_elements('p'); ?> for="wwp_wholesaler_state"><?php esc_html_e('State / County or state code', 'woo-wholesale-pricing'); ?></<?php wwp_elements('p'); ?>>--->
@@ -218,7 +219,7 @@ if ( !class_exists('Wwp_Wholesale_Pricing_Registration') ) {
 						}
 						if ( isset($registrations['enable_billing_phone']) && 'yes' === $registrations['enable_billing_phone'] ) { 
 							?>
-							<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
+							<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( wwp_registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
 								<label for="wwp_wholesaler_phone"><?php echo !empty($registrations['billing_phone']) ? esc_html($registrations['billing_phone']) : esc_html__('Phone', 'woo-wholesale-pricing'); ?> <span class="required">*</span></label>
 								<input type="text" name="wwp_wholesaler_phone" id="wwp_wholesaler_phone" value="<?php echo esc_attr($wwp_wholesaler_phone); ?>"  required>
 							</<?php wwp_elements('p'); ?>>
@@ -229,7 +230,7 @@ if ( !class_exists('Wwp_Wholesale_Pricing_Registration') ) {
 					if ( empty($registrations) || ( isset($registrations['custommer_shipping_address']) && 'yes' === $registrations['custommer_shipping_address'] ) ) { 
 						?>
 						<h2><?php esc_html_e('Customer shipping address', 'woo-wholesale-pricing'); ?></h2>
-						<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
+						<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( wwp_registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
 							<label for="wwp_wholesaler_copy_billing_address"><?php esc_html_e('Copy from billing address', 'woo-wholesale-pricing'); ?></label>
 							<input type="checkbox" name="wwp_wholesaler_copy_billing_address" id="wwp_wholesaler_copy_billing_address" value="yes" >
 						</<?php wwp_elements('p'); ?>>
@@ -237,7 +238,7 @@ if ( !class_exists('Wwp_Wholesale_Pricing_Registration') ) {
 							<?php 
 							if ( isset($registrations['enable_shipping_first_name']) && 'yes' === $registrations['enable_shipping_first_name'] ) { 
 								?>
-								<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
+								<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( wwp_registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
 									<label for="wwp_wholesaler_shipping_lname"><?php echo !empty($registrations['shipping_first_name']) ? esc_html($registrations['shipping_first_name']) : esc_html__('First Name', 'woo-wholesale-pricing'); ?> <span class="required">*</span></label>
 									<input type="text" name="wwp_wholesaler_shipping_fname" id="wwp_wholesaler_shipping_fname"value="<?php echo esc_attr($wwp_wholesaler_shipping_fname); ?>"  >
 								</<?php wwp_elements('p'); ?>>
@@ -246,7 +247,7 @@ if ( !class_exists('Wwp_Wholesale_Pricing_Registration') ) {
 							}
 							if ( isset($registrations['enable_shipping_last_name']) && 'yes' === $registrations['enable_shipping_last_name'] ) { 
 								?>
-								<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
+								<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( wwp_registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
 									<label for="wwp_wholesaler_shipping_fname"> <?php echo !empty($registrations['shipping_last_name']) ? esc_html($registrations['shipping_last_name']) : esc_html__('Last Name', 'woo-wholesale-pricing'); ?> <span class="required">*</span> </label>
 									<input type="text" name="wwp_wholesaler_shipping_lname" id="wwp_wholesaler_shipping_lname"value="<?php echo esc_attr($wwp_wholesaler_shipping_lname); ?>" >
 								</<?php wwp_elements('p'); ?>>
@@ -255,7 +256,7 @@ if ( !class_exists('Wwp_Wholesale_Pricing_Registration') ) {
 							}
 							if ( isset($registrations['enable_shipping_company']) && 'yes' === $registrations['enable_shipping_company'] ) { 
 								?>
-								<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
+								<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( wwp_registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
 									<label for="wwp_wholesaler_shipping_company"><?php echo !empty($registrations['shipping_company']) ? esc_html($registrations['shipping_company']) : esc_html__('Company', 'woo-wholesale-pricing'); ?> <span class="required">*</span></label>
 									<input type="text" name="wwp_wholesaler_shipping_company" id="wwp_wholesaler_shipping_company" value="<?php echo esc_attr($wwp_wholesaler_shipping_company); ?>">
 								</<?php wwp_elements('p'); ?>>
@@ -264,7 +265,7 @@ if ( !class_exists('Wwp_Wholesale_Pricing_Registration') ) {
 							}
 							if ( isset($registrations['enable_shipping_address_1']) && 'yes' === $registrations['enable_shipping_address_1'] ) { 
 								?>
-								<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
+								<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( wwp_registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
 									<label for="wwp_wholesaler_shipping_address_line_1"><?php echo !empty($registrations['shipping_address_1']) ? esc_html($registrations['shipping_address_1']) : esc_html__('Address line 1', 'woo-wholesale-pricing'); ?> <span class="required">*</span></label>
 									<input type="text" name="wwp_wholesaler_shipping_address_line_1" id="wwp_wholesaler_shipping_address_line_1" value="<?php echo esc_attr($wwp_wholesaler_shipping_address_line_1); ?>" >
 								</<?php wwp_elements('p'); ?>>
@@ -273,7 +274,7 @@ if ( !class_exists('Wwp_Wholesale_Pricing_Registration') ) {
 							}
 							if ( isset($registrations['enable_shipping_address_2']) && 'yes' === $registrations['enable_shipping_address_2'] ) { 
 								?>
-								<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
+								<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( wwp_registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
 									<label for="wwp_wholesaler_shipping_address_line_2"><?php echo !empty($registrations['shipping_address_2']) ? esc_html($registrations['shipping_address_2']) : esc_html__('Address line 2 (optional)', 'woo-wholesale-pricing'); ?></label>
 									<input type="text" name="wwp_wholesaler_shipping_address_line_2" id="wwp_wholesaler_shipping_address_line_2" value="<?php echo esc_attr($wwp_wholesaler_shipping_address_line_2); ?>">
 								</<?php wwp_elements('p'); ?>>
@@ -282,7 +283,7 @@ if ( !class_exists('Wwp_Wholesale_Pricing_Registration') ) {
 							}
 							if ( isset($registrations['enable_shipping_city']) && 'yes' === $registrations['enable_shipping_city'] ) { 
 								?>
-								<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
+								<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( wwp_registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
 									<label for="wwp_wholesaler_shipping_city"><?php echo !empty($registrations['shipping_city']) ? esc_html($registrations['shipping_city']) : esc_html__('City', 'woo-wholesale-pricing'); ?> <span class="required">*</span></label>
 									<input type="text" name="wwp_wholesaler_shipping_city" id="wwp_wholesaler_shipping_city" value="<?php echo esc_attr($wwp_wholesaler_shipping_city); ?>">
 								</<?php wwp_elements('p'); ?>>
@@ -291,7 +292,7 @@ if ( !class_exists('Wwp_Wholesale_Pricing_Registration') ) {
 							}
 							if ( isset($registrations['enable_shipping_post_code']) && 'yes' === $registrations['enable_shipping_post_code'] ) { 
 								?>
-								<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
+								<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( wwp_registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
 									<label for="wwp_wholesaler_shipping_post_code"><?php echo !empty($registrations['shipping_post_code']) ? esc_html($registrations['shipping_post_code']) : esc_html__('Postcode / ZIP', 'woo-wholesale-pricing'); ?> <span class="required">*</span></label>
 									<input type="text" name="wwp_wholesaler_shipping_post_code" id="wwp_wholesaler_shipping_post_code" value="<?php echo esc_attr($wwp_wholesaler_shipping_post_code); ?>">
 								</<?php wwp_elements('p'); ?>>
@@ -300,7 +301,7 @@ if ( !class_exists('Wwp_Wholesale_Pricing_Registration') ) {
 							}
 							if ( isset($registrations['enable_shipping_country']) && 'yes' === $registrations['enable_shipping_country'] ) { 
 								?>
-								<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
+								<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( wwp_registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
 								<?php
 									woocommerce_form_field( 'shipping_country', 
 									array(
@@ -320,7 +321,7 @@ if ( !class_exists('Wwp_Wholesale_Pricing_Registration') ) {
 							}
 							if ( isset($registrations['enable_shipping_state']) && 'yes' === $registrations['enable_shipping_state'] ) { 
 								?>
-								<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
+								<<?php wwp_elements('p'); ?> class="<?php echo wp_kses_post( wwp_registration_form_class(' woocommerce-form-row woocommerce-form-row--wide form-row form-row-wide wwp_form_css_row ') ); ?>">
 									<label for="wwp_wholesaler_shipping_state"><?php echo !empty($registrations['shipping_state']) ? esc_html($registrations['shipping_state']) : esc_html__('State / County', 'woo-wholesale-pricing'); ?> <span class="required">*</span></label>
 									<input type="text" name="wwp_wholesaler_shipping_state" id="wwp_wholesaler_shipping_state" value="<?php echo esc_attr($wwp_wholesaler_shipping_state); ?>">
 								</<?php wwp_elements('p'); ?>>
@@ -360,9 +361,13 @@ if ( !class_exists('Wwp_Wholesale_Pricing_Registration') ) {
 			<?php 
 			return ob_get_clean();
 		}
-		public function wwp_register_wholesaler() { 
-			
-			$data = $_REQUEST; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		public function wwp_register_wholesaler() {
+
+			if ( ! isset( $_POST['wwp_wholesale_registrattion_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['wwp_wholesale_registrattion_nonce'] ) ), 'wwp_wholesale_registrattion_nonce' ) ) {
+				return array( esc_html__( 'Security check failed. Please try again.', 'woo-wholesale-pricing' ) );
+			}
+
+			$data = wp_unslash( $_POST );
 
 			$errors   =array();
 			$settings =get_option('wwp_wholesale_pricing_options', true);            
@@ -516,7 +521,7 @@ if ( !class_exists('Wwp_Wholesale_Pricing_Registration') ) {
 					
 						update_post_meta( $id, '_user_status', 'active' );
 						update_user_meta( $user_id, '_user_status', 'active' );
-						wp_set_object_terms( $id, 'wwp_wholesaler', 'wholesale_user_roles', true );
+						wp_set_object_terms( $id, 'wwp_wholesaler', 'wwp_wholesale_user_roles', true );
 						
 						if ( ! empty( $role ) ) {
 							/**

@@ -12,14 +12,16 @@ if (!class_exists('WWP_Wholesale_User_Roles')) {
 		public function __construct() {
 			add_action( 'init', array( $this, 'wwp_add_default_role' ), 3 );
 			add_action( 'init', array( $this, 'register_taxonomy_for_users' ) );
-			add_filter('wholesale_user_roles_row_actions', array( $this, 'wholesale_user_roles_row_actions' ) );
-			add_filter('manage_edit-wholesale_user_roles_columns', array( $this, 'wholesale_user_roles_columns' ), 99, 1);
-			add_action( 'wholesale_user_roles_edit_form_fields', array( $this, 'wwp_edit_new_field' ), 10, 1 );
-			add_action( 'edited_wholesale_user_roles', array( $this, 'wwp_save_new_field' ), 10, 1 );
+			add_filter( 'tag_row_actions', array( $this, 'wwp_tag_row_actions' ), 10, 2 );
+			add_filter( 'manage_edit-wwp_wholesale_user_roles_columns', array( $this, 'wholesale_user_roles_columns' ), 99, 1 );
+			add_action( 'wwp_wholesale_user_roles_edit_form_fields', array( $this, 'wwp_edit_new_field' ), 10, 1 );
+			add_action( 'edited_wwp_wholesale_user_roles', array( $this, 'wwp_save_new_field' ), 10, 1 );
 			add_action( 'admin_enqueue_scripts', array( $this, 'admin_enqueue_scripts_user_roles' ) );
-			add_filter( 'wp_update_term_data', array( $this, 'wp_update_term_data_wholesale_user_roles' ), 99, 3);
-			add_filter( 'bulk_actions-edit-wholesale_user_roles', array( $this, 'wwp_remove_bulk_actions' ), 99 );
+			add_filter( 'wp_update_term_data', array( $this, 'wp_update_term_data_wholesale_user_roles' ), 99, 3 );
+			add_action( 'pre_delete_term', array( $this, 'wwp_block_delete_wholesale_user_roles' ), 10, 2 );
+			add_filter( 'bulk_actions-edit-wwp_wholesale_user_roles', array( $this, 'wwp_remove_bulk_actions' ), 99 );
 			add_action( 'admin_menu', array( $this, 'register_menu_for_user_roles' ) );
+			add_action( 'admin_footer-term.php', array( $this, 'wwp_lock_default_role_name_field' ) );
 		}
 
 		public function register_menu_for_user_roles() {
@@ -28,7 +30,7 @@ if (!class_exists('WWP_Wholesale_User_Roles')) {
 
 		public function wwp_menu_highlight_wholesale_user_roles( $parent_file ) {
 			global $current_screen;
-			if ( 'wholesale_user_roles' == $current_screen->taxonomy ) {
+			if ( 'wwp_wholesale_user_roles' == $current_screen->taxonomy ) {
 				$parent_file = 'wwp_wholesale';
 			}
 			return $parent_file;
@@ -77,31 +79,97 @@ if (!class_exists('WWP_Wholesale_User_Roles')) {
 				'show_admin_column'     => true,
 				'update_count_callback' => '_update_post_term_count',
 				'query_var'             => true,
+				'capabilities'          => array(
+					'manage_terms' => 'manage_options',
+					'edit_terms'   => 'manage_options',
+					'delete_terms' => 'do_not_allow',
+					'assign_terms' => 'manage_options',
+					'create_terms' => 'do_not_allow',
+				),
 			);
-			register_taxonomy( 'wholesale_user_roles', array( 'wwp_requests' ), $args );
-			$term = term_exists( 'wwp_wholesaler', 'wholesale_user_roles' );
+			$this->wwp_migrate_role_taxonomy();
+			register_taxonomy( 'wwp_wholesale_user_roles', array( 'wwp_requests' ), $args );
+			$term = term_exists( 'wwp_wholesaler', 'wwp_wholesale_user_roles' );
 			
 			if ( null === $term || false === $term ) {
-				wp_insert_term( 'Wholesaler - Wholesaler Role', 'wholesale_user_roles', array( 'slug' => 'wwp_wholesaler' ) );
+				wp_insert_term( 'Wholesaler - Wholesaler Role', 'wwp_wholesale_user_roles', array( 'slug' => 'wwp_wholesaler' ) );
 			}
 		}
-		
-
 
 		/**
-		 * Method wholesale_user_roles_row_actions
+		 * Move roles saved under the old unprefixed taxonomy.
 		 *
-		 * @param $columns array
-		 *
+		 * @return void
+		 */
+		private function wwp_migrate_role_taxonomy() {
+			if ( get_option( 'wwp_roles_taxonomy_migrated' ) ) {
+				return;
+			}
+
+			global $wpdb;
+			// One-time move. Core has no API to change a term's taxonomy.
+			$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+				$wpdb->term_taxonomy,
+				array( 'taxonomy' => 'wwp_wholesale_user_roles' ),
+				array( 'taxonomy' => 'wholesale_user_roles' ),
+				array( '%s' ),
+				array( '%s' )
+			);
+			wp_cache_delete( 'last_changed', 'terms' );
+			update_option( 'wwp_roles_taxonomy_migrated', '1', false );
+		}
+
+		/**
+		 * @param array   $actions Row actions.
+		 * @param WP_Term $tag     Term object.
 		 * @return array
 		 */
-		public function wholesale_user_roles_row_actions( $actions ) {
-			unset($actions['delete']);
-			unset($actions['view']);
-			unset($actions['inline hide-if-no-js']);
+		public function wwp_tag_row_actions( $actions, $tag ) {
+			if ( ! isset( $tag->taxonomy ) || 'wwp_wholesale_user_roles' !== $tag->taxonomy ) {
+				return $actions;
+			}
+
+			unset( $actions['delete'], $actions['view'], $actions['inline hide-if-no-js'] );
 			return $actions;
 		}
-		
+
+		/**
+		 * Prevent deletion of the default wholesaler role.
+		 *
+		 * @param int    $term_id  Term ID.
+		 * @param string $taxonomy Taxonomy slug.
+		 * @return void
+		 */
+		public function wwp_block_delete_wholesale_user_roles( $term_id, $taxonomy ) {
+			if ( 'wwp_wholesale_user_roles' !== $taxonomy ) {
+				return;
+			}
+
+			$term = get_term( $term_id, $taxonomy );
+			if ( $term && ! is_wp_error( $term ) && 'wwp_wholesaler' === $term->slug ) {
+				wp_die( esc_html__( 'The default wholesaler role cannot be deleted.', 'woo-wholesale-pricing' ) );
+			}
+		}
+
+		public function wwp_lock_default_role_name_field() {
+			$taxonomy = isset( $_GET['taxonomy'] ) ? sanitize_key( wp_unslash( $_GET['taxonomy'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$tag_id   = isset( $_GET['tag_ID'] ) ? absint( $_GET['tag_ID'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			if ( 'wwp_wholesale_user_roles' !== $taxonomy || ! $tag_id ) {
+				return;
+			}
+			$term = get_term( $tag_id, 'wwp_wholesale_user_roles' );
+			if ( ! $term || is_wp_error( $term ) || 'wwp_wholesaler' !== $term->slug ) {
+				return;
+			}
+			?>
+			<script>
+			jQuery( function ( $ ) {
+				$( '#name' ).prop( 'readonly', true );
+			} );
+			</script>
+			<?php
+		}
+
 		/**
 		 * Method wholesale_user_roles_columns
 		 *
@@ -177,35 +245,41 @@ if (!class_exists('WWP_Wholesale_User_Roles')) {
 				wp_die( esc_html__( 'Security check', 'woo-wholesale-pricing' ) );
 			}
 
-			$term = get_term( $term_id, 'wholesale_user_roles' );
-
-			if ( 'wwp_wholesaler' !== $term->slug ) {
+			$term = get_term( $term_id, 'wwp_wholesale_user_roles' );
+			if ( ! $term || is_wp_error( $term ) || 'wwp_wholesaler' !== $term->slug ) {
 				return;
 			}
 
-			$data = sanitize_meta( '', wp_unslash( $_POST ), '' );
-			if ( isset( $_POST['wwp_restricted_pmethods_wholesaler'] ) ) {
-				update_term_meta( $term_id, 'wwp_restricted_pmethods_wholesaler', $data['wwp_restricted_pmethods_wholesaler'] );
-			} else {
-				update_term_meta( $term_id, 'wwp_restricted_pmethods_wholesaler', '' );
-			}
-			if ( isset( $_POST['wwp_restricted_smethods_wholesaler'] ) ) {
-				update_term_meta( $term_id, 'wwp_restricted_smethods_wholesaler', $data['wwp_restricted_smethods_wholesaler'] );
-			} else {
-				update_term_meta( $term_id, 'wwp_restricted_smethods_wholesaler', '' );
-			}
+			$payment_methods = isset( $_POST['wwp_restricted_pmethods_wholesaler'] )
+				? array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['wwp_restricted_pmethods_wholesaler'] ) )
+				: array();
+			$shipping_methods = isset( $_POST['wwp_restricted_smethods_wholesaler'] )
+				? array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['wwp_restricted_smethods_wholesaler'] ) )
+				: array();
+			update_term_meta( $term_id, 'wwp_restricted_pmethods_wholesaler', array_values( $payment_methods ) );
+			update_term_meta( $term_id, 'wwp_restricted_smethods_wholesaler', array_values( $shipping_methods ) );
 		}
 
 		public function admin_enqueue_scripts_user_roles() {
 			$screen = get_current_screen();
-			if ( 'edit-wholesale_user_roles' === $screen->id ) {
+			if ( $screen && 'edit-wwp_wholesale_user_roles' === $screen->id ) {
 				wp_enqueue_style( 'wwp-bootstrap-select2', WWP_PLUGIN_URL . 'assets/css/bootstrap.select2.min.css', array(), WWPL_VERSION );
 				wp_enqueue_script( 'wc-enhanced-select' );
+				wp_register_style( 'wwp-user-roles-screen', false, array(), WWPL_VERSION );
+				wp_enqueue_style( 'wwp-user-roles-screen' );
+				wp_add_inline_style(
+					'wwp-user-roles-screen',
+					'#col-left{display:none;}#col-right{float:none;width:100%;}'
+				);
 			}
 		}
 
 		public function wp_update_term_data_wholesale_user_roles( $data, $term_id, $taxonomy ) {
-			if ('wholesale_user_roles' === $taxonomy ) {
+			if ( 'wwp_wholesale_user_roles' !== $taxonomy ) {
+				return $data;
+			}
+			$term = get_term( $term_id, $taxonomy );
+			if ( $term && ! is_wp_error( $term ) && 'wwp_wholesaler' === $term->slug ) {
 				$data['name'] = 'Wholesaler - Wholesaler Role';
 				$data['slug'] = 'wwp_wholesaler';
 			}

@@ -56,9 +56,9 @@ if ( ! class_exists( 'WWP_Easy_Wholesale_Requests' ) ) {
 					if ( $user ) {
 						$user_roles = $user->roles; // Array of roles the user currently has
 
-						// Get all terms in the 'wholesale_user_roles' taxonomy
+						// Get all terms in the 'wwp_wholesale_user_roles' taxonomy
 						$allterms = get_terms( array(
-							'taxonomy'   => 'wholesale_user_roles',  // Your custom taxonomy
+							'taxonomy'   => 'wwp_wholesale_user_roles',  // Your custom taxonomy
 							'hide_empty' => false,                    // Get all terms (including empty ones)
 						) );
 
@@ -276,7 +276,7 @@ if ( ! class_exists( 'WWP_Easy_Wholesale_Requests' ) ) {
 		}
 		public function register_add_meta_box_requests() {
 			add_meta_box(
-				'wholesale-pricing-pro-user-status',
+				'wholesale-user-request-status',
 				esc_html__( 'Wholesale User Request Confirmation', 'woo-wholesale-pricing' ),
 				array( $this, 'wholesale_user_confirmation' ),
 				'wwp_requests',
@@ -306,7 +306,7 @@ if ( ! class_exists( 'WWP_Easy_Wholesale_Requests' ) ) {
 							if ( ! empty( $user_info->roles[0] ) ) {
 								$wp_roles_user_info = $wp_roles->role_names[ $user_info->roles[0] ];
 							}
-							echo '<tr class=""><td><strong>' . esc_html__( 'Wholesale roles to be assign: ', 'woo-wholesale-pricing' ) . '</strong></td><td>' . esc_html( 'wwp_wholesaler' ) . '</td></tr>';
+							echo '<tr class=""><td><strong>' . esc_html__( 'Wholesale roles to be assign: ', 'woo-wholesale-pricing' ) . '</strong></td><td>' . esc_html__( 'Wholesaler', 'woo-wholesale-pricing' ) . '</td></tr>';
 							echo '<tr><td><strong>' . esc_html__( 'User ID: ', 'woo-wholesale-pricing' ) . '</strong></td><td>' . esc_html( $user_info->ID ) . '</td></tr>';
 							echo '<tr><td><strong>' . esc_html__( 'User Email: ', 'woo-wholesale-pricing' ) . '</strong></td><td>' . esc_html( $user_info->user_email ) . '</td></tr>';
 							echo '<tr><td><strong>' . esc_html__( 'Name: ', 'woo-wholesale-pricing' ) . '</strong></td><td>' . esc_html( $user_info->display_name ) . '</td></tr>';
@@ -389,31 +389,13 @@ if ( ! class_exists( 'WWP_Easy_Wholesale_Requests' ) ) {
 			if ( isset( $_POST['user_status'] ) ) {
 				$status = sanitize_text_field( wp_unslash( $_POST['user_status'] ) );
 
-				$term_list = wp_get_post_terms( $post_id, 'wholesale_user_roles', array( 'fields' => 'all' ) );
+				$term_list     = wp_get_post_terms( $post_id, 'wwp_wholesale_user_roles', array( 'fields' => 'all' ) );
+				$user_role_set = 'wwp_wholesaler';
+				$rejected_note = isset( $_POST['rejected_note'] )
+					? sanitize_text_field( wp_unslash( $_POST['rejected_note'] ) )
+					: '';
 
-				$allterms = get_terms( array(
-					'taxonomy'   => 'wholesale_user_roles',
-					'hide_empty' => false,
-				) );
-
-				// Only role slugs registered in the wholesale_user_roles taxonomy may be assigned to a user.
-				$allowed_wholesale_roles = wp_list_pluck( $allterms, 'slug' );
-				if ( empty( $allowed_wholesale_roles ) ) {
-					$allowed_wholesale_roles = array( 'wwp_wholesaler' );
-				}
-
-				if ( isset( $_POST['user_role_set'] ) ) {
-					$user_role_set = sanitize_text_field( wp_unslash( $_POST['user_role_set'] ) );
-					if ( ! in_array( $user_role_set, $allowed_wholesale_roles, true ) ) {
-						$user_role_set = 'wwp_wholesaler';
-					}
-				} else {
-					$user_role_set = 'wwp_wholesaler';
-				}
-				if ( isset( $_POST['rejected_note'] ) ) {
-					$rejected_note = sanitize_text_field( wp_unslash( $_POST['rejected_note'] ) );
-					update_post_meta( $post_id, '_user_status', $status );
-				}
+				update_post_meta( $post_id, '_user_status', $status );
 
 				$user_id = get_post_meta( $post_id, '_user_id', true );
 				update_user_meta( $user_id, '_user_status', $status );
@@ -432,10 +414,10 @@ if ( ! class_exists( 'WWP_Easy_Wholesale_Requests' ) ) {
 
 					foreach ( $term_list as $term_remove ) {
 
-						wp_remove_object_terms( $post_id, $term_remove->slug, 'wholesale_user_roles', true );
+						wp_remove_object_terms( $post_id, $term_remove->slug, 'wwp_wholesale_user_roles', true );
 					}
 
-					wp_set_object_terms( $post_id, $user_role_set, 'wholesale_user_roles', true );
+					wp_set_object_terms( $post_id, $user_role_set, 'wwp_wholesale_user_roles', true );
 
 					if ( 'sent' !== get_post_meta( $post_id, '_approval_notification', true ) ) {
 						/**
@@ -486,14 +468,10 @@ if ( ! class_exists( 'WWP_Easy_Wholesale_Requests' ) ) {
 
 				$user_role_set = 'wwp_wholesaler';
 
-				if ( isset( $settings['default_multipe_wholesale_roles'] ) && 'multiple' === $settings['wholesale_role'] ) {
-					$user_role_set = $settings['default_multipe_wholesale_roles'];
-				}
-
-				$term_list = wp_get_post_terms( $post_id, 'wholesale_user_roles', array( 'fields' => 'all' ) );
+				$term_list = wp_get_post_terms( $post_id, 'wwp_wholesale_user_roles', array( 'fields' => 'all' ) );
 
 				$allterms = get_terms( array(
-					'taxonomy'   => 'wholesale_user_roles',
+					'taxonomy'   => 'wwp_wholesale_user_roles',
 					'hide_empty' => false,
 				) );
 
@@ -512,9 +490,9 @@ if ( ! class_exists( 'WWP_Easy_Wholesale_Requests' ) ) {
 					}
 					$u->add_role( $user_role_set );
 							
-					wp_remove_object_terms( $post_id, 'wwp_wholesaler', 'wholesale_user_roles', true );
+					wp_remove_object_terms( $post_id, 'wwp_wholesaler', 'wwp_wholesale_user_roles', true );
 	
-					wp_set_object_terms( $post_id, $user_role_set, 'wholesale_user_roles', true );
+					wp_set_object_terms( $post_id, $user_role_set, 'wwp_wholesale_user_roles', true );
 
 					if ( 'sent' !== get_post_meta( $post_id, '_approval_notification', true ) ) {
 						/**

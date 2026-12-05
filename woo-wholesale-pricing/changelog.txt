@@ -1,6 +1,31 @@
 *** Wholesale For WooCommerce ***
 
-2026-07-24 - 2.0.6
+2026-11-30 - 2.0.11
+Fixed - Wholesale products REST response no longer divides by a zero regular price.
+Fixed - Global tier settings show every stored tier, so saving the form keeps tiers beyond the first five rows.
+Updated - Wholesale product tab icon style loads only on the product editor.
+
+2026-11-18 - 2.0.10
+Fixed - Division by zero and empty max() when wholesale savings are calculated for zero-priced products.
+Removed - Bootstrap JS; tier pricing modal uses admin scripts instead.
+Updated - Tested up to WordPress 7.1 (readme).
+
+2026-10-29 - 2.0.9
+Updated - readme.txt.
+
+2026-10-29 - 2.0.8
+Updated - The free plugin uses a single wholesaler role.
+Updated - Tested up to WordPress 7.1.4.
+Removed - Unused Bootstrap 4.5.2 file. Prefixed AJAX action and wholesale role taxonomy.
+
+2026-10-20 - 2.0.7
+Fixed - WordPress.org readme metadata (Tested up to, License URI).
+Removed - Premium demo template from the free package; simplified Dashboard screen.
+Removed - Unused duplicate Bootstrap JavaScript file.
+Updated - Bootstrap JavaScript to 4.6.2.
+Updated - Tested up to WordPress 7.1
+
+2026-07-23 - 2.0.6
 
 FIX - Authenticated (Author+) Privilege Escalation via `user_role_set` Parameter
 

@@ -108,11 +108,8 @@ class WWP_REST_Wholesale_Products_V1_Controller extends WC_REST_Products_Control
 		   
 			$Wholesale_Price_class = new WWP_Easy_Wholesale();
 			
-			$r_price = get_post_meta( $product_id, '_regular_price', true );
-			
-		if ( empty( $r_price ) || 0 === $r_price ) {
-			$r_price = 1;
-		}
+			$r_price        = get_post_meta( $product_id, '_regular_price', true );
+			$regular_amount = is_numeric( $r_price ) ? (float) $r_price : 0;
 
 		if ( 'simple' === $product->get_type() ) {
 			$Wprice = $Wholesale_Price_class->get_wholesale_price( $product_id );
@@ -120,21 +117,21 @@ class WWP_REST_Wholesale_Products_V1_Controller extends WC_REST_Products_Control
 			$Wprice = $Wholesale_Price_class->get_variable_wholesale_price ( $product_id, wp_get_post_parent_id($product_id)   );
 		}
 			
-		if ( ! empty( $Wprice ) && $r_price !== $Wprice) {
+		if ( ! empty( $Wprice ) && (float) $Wprice !== $regular_amount ) {
 			 
 			$actual = ( isset( $settings['retailer_label'] ) && ! empty( $settings['retailer_label'] ) ) ? esc_html( $settings['retailer_label'] ) : esc_html__( 'Actual', 'woo-wholesale-pricing' );
 			$save   = ( isset( $settings['save_label'] ) && ! empty( $settings['save_label'] ) ) ? esc_html( $settings['save_label'] ) : esc_html__( 'Save', 'woo-wholesale-pricing' );
 			$new    = ( isset( $settings['wholesaler_label'] ) && ! empty( $settings['wholesaler_label'] ) ) ? esc_html( $settings['wholesaler_label'] ) : esc_html__( 'New', 'woo-wholesale-pricing' );
 			$html   = '';
 			 
-			$saving_amount  = ( ( float ) $r_price - ( float ) $Wprice );
+			$saving_amount  = $regular_amount - (float) $Wprice;
 			$saving_amount  = number_format( (float) $saving_amount, 2, '.', '' );
-			$saving_percent = ( ( float ) $r_price - ( float ) $Wprice ) / ( float ) $r_price * 100;
+			$saving_percent = ( $regular_amount > 0 ) ? ( $saving_amount / $regular_amount * 100 ) : 0;
 			$saving_percent = number_format( (float) $saving_percent, 2, '.', '' );
 			 
 			$html .= '<div class="wwp-wholesale-pricing-details">';
 			if ( 'yes' !== $settings['retailer_disabled'] ) {
-				$html .= '<p><span class="retailer-text">' . esc_html( $actual) . '</span>: <s>' . wc_price( $r_price ) . '  </s></p>';
+				$html .= '<p><span class="retailer-text">' . esc_html( $actual) . '</span>: <s>' . wc_price( $regular_amount ) . '  </s></p>';
 			}
 				$html .= '<p><span class="price-text">' . esc_html( $new ) . '</span>: ' . wc_price( $Wprice ) . '  </p>';
 			if ( 'yes' !== $settings['save_price_disabled'] ) {
@@ -286,9 +283,8 @@ class WWP_REST_Wholesale_Products_V1_Controller extends WC_REST_Products_Control
 			if ( isset( $request['wholesale_price']['role'] ) && !empty( $request['wholesale_price']['role'] ) ) {
 				$role            = $request['wholesale_price']['role'];
 				$wholesale_price = $request['wholesale_price']['wholesale_price'];
-				$wholesale_role  = term_exists( $role, 'wholesale_user_roles' );
-					 
-				if ( 0  === $wholesale_role || null  === $wholesale_role ) {
+
+				if ( 'wwp_wholesaler' !== $role ) {
 					$invalid_roles[] = $role;
 				}
 

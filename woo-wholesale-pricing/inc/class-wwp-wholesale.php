@@ -29,9 +29,6 @@ if (!class_exists('WWP_Easy_Wholesale')) {
 		}
 
 		public function woocommerce_before_mini_cart_contents() {
-			if ( ! defined( 'WOOCOMMERCE_CART' ) && !class_exists( 'Storefront' ) ) { 
-				define( 'WOOCOMMERCE_CART', true );
-			}   
 			WC()->cart->calculate_totals();
 			WC()->cart->set_session();
 			WC()->cart->maybe_set_cart_cookies();
@@ -217,7 +214,7 @@ if (!class_exists('WWP_Easy_Wholesale')) {
 				return;
 			}
 			$items     = $woocommerce->cart->get_cart();
-			$tier_qtys = get_tier_min_max_qty();
+			$tier_qtys = wwp_get_tier_min_max_qty();
 			foreach ( $_cart->cart_contents as $item ) {
 				if ( $this->is_wholesale($item['product_id']) ) {
 					$variation_id = $item['variation_id'];
@@ -290,9 +287,9 @@ if (!class_exists('WWP_Easy_Wholesale')) {
 			
 			if ( empty( $enable_wholesale ) ) {
 				if ( 'yes' === get_option('_wwp_enable_wholesale_item')) {
-					$tier_pricing = get_option('_wwp_wholesale_global_tier_pricing');
+					$tier_pricing = wwp_get_global_tier_pricing();
 					if ( ! empty( $tier_pricing ) ) {
-						$wholesale_price = tire_wholesale_product_price( $post_id, wc_get_product( $post_id ) );
+						$wholesale_price = wwp_tire_wholesale_product_price( $post_id, wc_get_product( $post_id ) );
 						if ( empty( $wholesale_price ) ) {
 							$wholesale_price = get_option('_wwp_wholesale_amount'); 
 						}
@@ -336,9 +333,9 @@ if (!class_exists('WWP_Easy_Wholesale')) {
 			
 				if ( 'yes' === get_option('_wwp_enable_wholesale_item')) {
 					$wholesale_amount_type = get_option('_wwp_wholesale_type');
-					$tier_pricing          = get_option('_wwp_wholesale_global_tier_pricing');
+					$tier_pricing          = wwp_get_global_tier_pricing();
 					if ( ! empty( $tier_pricing ) ) {
-						$variable_price = tire_wholesale_product_price( $product_id, wc_get_product( $product_id ) );
+						$variable_price = wwp_tire_wholesale_product_price( $product_id, wc_get_product( $product_id ) );
 						if ( empty( $variable_price ) ) {
 							$variable_price = get_option('_wwp_wholesale_amount');
 						}
@@ -359,14 +356,7 @@ if (!class_exists('WWP_Easy_Wholesale')) {
 			}
 		}
 		public function is_wholesaler_user( $user_id ) {
-			if ( !empty($user_id) ) {
-				$user_info = get_userdata($user_id);
-				$user_role = (array) $user_info->roles;
-				if (!empty($user_role) &&  in_array('wwp_wholesaler', $user_role, true) ) {
-					return true;
-				}
-			}
-			return false;
+			return wwp_is_wholesaler_user( $user_id );
 		}
 		public function wwp_on_variation_change() {
 			global $post;
@@ -443,6 +433,9 @@ if (!class_exists('WWP_Easy_Wholesale')) {
 				$wholesale_product_variations[] = $this->get_variable_wholesale_price($product_variation, $prod_id);
 				$original_variation_price[]     = get_post_meta($product_variation, '_price', true);
 			}
+			if ( empty( $wholesale_product_variations ) || empty( $original_variation_price ) ) {
+				return $price;
+			}
 			sort($wholesale_product_variations);
 			sort($original_variation_price);
 			$min_wholesale_price          = $wholesale_product_variations[0];
@@ -456,9 +449,9 @@ if (!class_exists('WWP_Easy_Wholesale')) {
 			if ( empty($max_wholesale_price) ) {
 				$max_wholesale_price = $max_original_variation_price;
 			}
-			$min_saving_percent = ( $min_original_variation_price - $min_wholesale_price ) / $min_original_variation_price * 100;
+			$min_saving_percent = $this->wwp_saving_percent( $min_original_variation_price, $min_wholesale_price );
 			$max_saving_amount  = ( $max_original_variation_price - $max_wholesale_price );
-			$max_saving_percent = ( $max_original_variation_price - $max_wholesale_price ) / $max_original_variation_price * 100;
+			$max_saving_percent = $this->wwp_saving_percent( $max_original_variation_price, $max_wholesale_price );
 			$min_quantity       = get_post_meta( $prod_id, '_wwp_wholesale_min_quantity', true);
 			$settings           = get_option('wwp_wholesale_pricing_options', true);
 			$actual             = ( isset( $settings['retailer_label'] ) && !empty( $settings['retailer_label']) ) ? esc_html( $settings['retailer_label'] ) : esc_html__('Actual', 'woo-wholesale-pricing');
@@ -491,8 +484,7 @@ if (!class_exists('WWP_Easy_Wholesale')) {
 			$settings             = get_option('wwp_wholesale_pricing_options', true);
 			$wholesaler_prod_only = ( isset($settings['wholesaler_prodcut_only']) && 'yes' === $settings['wholesaler_prodcut_only'] ) ? 'yes' : 'no';
 			if ( 'yes' === $wholesaler_prod_only ) {
-				$user_info = get_userdata(get_current_user_id());
-				if ( in_array('wwp_wholesaler', $user_info->roles, true) ) {
+				if ( wwp_is_wholesaler_user( get_current_user_id() ) ) {
 					$meta_query   = $q->get('meta_query');
 					$meta_query[] = array(
 						'key'     => '_wwp_enable_wholesale_item',
@@ -529,14 +521,13 @@ if (!class_exists('WWP_Easy_Wholesale')) {
 
 			$product_id     = ! empty( $p_id ) ? $p_id : get_the_ID();
 			$original_price = get_post_meta( $product_id, '_regular_price', true );
-			if ( 0 === $original_price ) {
+			if ( ! is_numeric( $original_price ) || (float) $original_price <= 0 ) {
 				return;
 			}
 			$product = wc_get_product($product_id);
-			echo esc_html($product->get_type());
 			if ( $product instanceof WC_Product && $product->get_type() === 'simple' ) {
 				if ( 'yes' !== get_post_meta( $product_id, '_wwp_enable_wholesale_item', true ) ) {
-					$tier_pricing = get_option('_wwp_wholesale_global_tier_pricing');
+					$tier_pricing = wwp_get_global_tier_pricing();
 					if ( ! empty( $tier_pricing ) && is_array( $tier_pricing ) ) {
 						?>
 						<table id="wholesale_tire_price" style="width:100%">
@@ -550,8 +541,8 @@ if (!class_exists('WWP_Easy_Wholesale')) {
 
 							if ( isset( $tier['min'], $tier['max'], $tier['value'] ) && ! empty( $tier['min'] ) && ! empty( $tier['value'] ) ) {
 								
-								$max_wholesale_price = tire_get_type( $product_id, null, $tier['value'], $original_price, get_option( '_wwp_wholesale_type' ) );
-								$max_saving_percent  = ( $original_price - $max_wholesale_price ) / $original_price * 100;
+								$max_wholesale_price = wwp_tire_get_type( $product_id, null, $tier['value'], $original_price, get_option( '_wwp_wholesale_type' ) );
+								$max_saving_percent  = $this->wwp_saving_percent( $original_price, $max_wholesale_price );
 								$max_saving_percent  = round( $max_saving_percent );
 								$max_wholesale_price = wwp_get_price_including_tax( $product, array( 'price' => $max_wholesale_price ) );
 								$max_wholesale_price = wc_price( $max_wholesale_price );
@@ -583,7 +574,7 @@ if (!class_exists('WWP_Easy_Wholesale')) {
 			$variables          = $product->get_available_variations();
 
 			if ( $product instanceof WC_Product && 'variable' === $product->get_type() ) {
-				$product_tier_pricing = get_option('_wwp_wholesale_global_tier_pricing');
+				$product_tier_pricing = wwp_get_global_tier_pricing();
 				if ( ! empty( $product_tier_pricing ) ) { 
 					if ( ! empty( $variables ) ) {
 						?>
@@ -601,11 +592,11 @@ if (!class_exists('WWP_Easy_Wholesale')) {
 								foreach ( $product_tier_pricing as $variation_data ) {
 									if ( isset( $variation_data['value'] ) && ! empty( $variation_data['value'] ) ) {
 										$max_original_variation_price = get_post_meta( $variation_id, '_regular_price', true );
-										if ( 0 === $max_original_variation_price ) {
+										if ( ! is_numeric( $max_original_variation_price ) || (float) $max_original_variation_price <= 0 ) {
 											continue;
 										}
-										$max_wholesale_price = tire_get_type( $variation_id, $product, $variation_data['value'], $max_original_variation_price, get_option( '_wwp_wholesale_type' ) );
-										$max_saving_percent  = ( $max_original_variation_price - $max_wholesale_price ) / $max_original_variation_price * 100;
+										$max_wholesale_price = wwp_tire_get_type( $variation_id, $product, $variation_data['value'], $max_original_variation_price, get_option( '_wwp_wholesale_type' ) );
+										$max_saving_percent  = $this->wwp_saving_percent( $max_original_variation_price, $max_wholesale_price );
 										$max_saving_percent  = round( $max_saving_percent );
 										$max_wholesale_price = wwp_get_price_including_tax( $product, array( 'price' => $max_wholesale_price ) );
 										$max_wholesale_price = wc_price( $max_wholesale_price );
@@ -638,7 +629,7 @@ if (!class_exists('WWP_Easy_Wholesale')) {
 			
 			if ( empty( $enable_wholesale ) ) {
 				if ( 'yes' === get_option('_wwp_enable_wholesale_item')) {
-					$tier_pricing = get_option('_wwp_wholesale_global_tier_pricing');
+					$tier_pricing = wwp_get_global_tier_pricing();
 					if ( ! empty( $tier_pricing ) ) {
 						$prices = $this->get_tier_min_max_wholesale_price( $tier_pricing, $post_id );
 						if ( ! empty( $prices ) ) {
@@ -679,7 +670,7 @@ if (!class_exists('WWP_Easy_Wholesale')) {
 			foreach ( $tiers as $tier ) {
 				if ( ! empty( $tier['value'] ) ) {
 					$original_price      = get_post_meta( $product_id, '_regular_price', true );
-					$max_wholesale_price = tire_get_type( $product_id, null, $tier['value'], $original_price, get_option( '_wwp_wholesale_type' ) );
+					$max_wholesale_price = wwp_tire_get_type( $product_id, null, $tier['value'], $original_price, get_option( '_wwp_wholesale_type' ) );
 					$max_wholesale_price = wwp_get_price_including_tax( $product, array( 'price' => $max_wholesale_price ) );
 					$prices[]            = $max_wholesale_price;
 					sort($prices);
@@ -688,23 +679,32 @@ if (!class_exists('WWP_Easy_Wholesale')) {
 			return $prices;
 		}
 
+		private function wwp_saving_percent( $original_price, $wholesale_price ) {
+			if ( ! is_numeric( $original_price ) || (float) $original_price <= 0 ) {
+				return 0;
+			}
+			return ( ( (float) $original_price - (float) $wholesale_price ) / (float) $original_price ) * 100;
+		}
+
 		public function wwp_wholesale_product_save( $save_text, $product_id ) {
 			$discounts = array();
 			if ( 'yes' !== get_post_meta( $product_id, '_wwp_enable_wholesale_item', true ) ) {
-				$tier_pricing = get_option('_wwp_wholesale_global_tier_pricing');
+				$tier_pricing = wwp_get_global_tier_pricing();
 				if ( ! empty( $tier_pricing ) ) {
 					foreach ( $tier_pricing as $tier ) {
 						if ( ! empty( $tier['value'] ) ) {
 							$original_price      = get_post_meta( $product_id, '_regular_price', true );
-							$max_wholesale_price = tire_get_type( $product_id, null, $tier['value'], $original_price, get_option( '_wwp_wholesale_type' ) );
-							$max_saving_percent  = ( $original_price - $max_wholesale_price ) / $original_price * 100;
-							$max_saving_percent  = round( $max_saving_percent );
+							$max_wholesale_price = wwp_tire_get_type( $product_id, null, $tier['value'], $original_price, get_option( '_wwp_wholesale_type' ) );
+							$max_saving_percent  = round( $this->wwp_saving_percent( $original_price, $max_wholesale_price ) );
 							if ( ! empty( $max_saving_percent ) ) {
 								$discounts[] = $max_saving_percent;
 							}
 						}
 					}
-					return '(' . max($discounts) . '%)';
+					if ( empty( $discounts ) ) {
+						return $save_text;
+					}
+					return '(' . max( $discounts ) . '%)';
 				}
 			}
 			return $save_text;

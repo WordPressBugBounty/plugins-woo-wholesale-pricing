@@ -2,17 +2,18 @@
 /**
  * Plugin Name: Wholesale for WooCommerce
  * Plugin URI: https://wpexperts.io/products/wholesale-for-woocommerce-pro/
- * Description: Wholesale for WooCommerce gives you an ability to display wholesale price on all products of your WooCommerce store. Add wholesale pricing on your existing products and display how much your customers are savings.<a href="https://woocommerce.com/products/wholesale-for-woocommerce/?aff=2878" target="_blank"> UPGRADE TO WHOLESALE FOR WOOCOMMERCE PRO </a>to get premium features - Assign and manage wholesale user roles, control product and price visibility and more. 
- * Version: 2.0.4
+ * Description: Wholesale for WooCommerce gives you an ability to display wholesale price on all products of your WooCommerce store. Add wholesale pricing on your existing products and display how much your customers are savings.
+ * Version: 2.0.11
  * Author: WPExperts
  * Author URI: https://profiles.wordpress.org/saadiqbal/
  * Developer: WPExperts
  * Developer URI: https://wpexperts.io/
  * Text Domain: woo-wholesale-pricing
+ * Requires at least: 5.6
+ * Requires PHP: 7.4
  * Requires Plugins: woocommerce
  * WC requires at least: 5.0
- * WC tested up to: 10.1.2
- * Tested up to: 6.8
+ * WC tested up to: 11.2.1
  *
  * Copyright: © 2009-2015 WooCommerce.
  * License: GNU General Public License v3.0
@@ -33,7 +34,7 @@ if (!defined('WWP_PLUGIN_DIRECTORY_NAME')) {
 }
 
 if (!defined('WWPL_VERSION')) {
-	define('WWPL_VERSION', '2.0.4');
+	define('WWPL_VERSION', '2.0.11');
 }
 
 
@@ -97,9 +98,7 @@ if (!class_exists('Wwp_Wholesale_Pricing')) {
 
 		public static function include_wholesale_functionality() {
 			if (is_user_logged_in()) {
-				$user_info = get_userdata(get_current_user_id());
-				$user_role = (array) $user_info->roles;
-				if ( !empty($user_role) && in_array('wwp_wholesaler', $user_role, true) ) {
+				if ( wwp_is_wholesaler_user( get_current_user_id() ) ) {
 					include_once WWP_PLUGIN_PATH . 'inc/class-wwp-wholesale.php';
 					include_once WWP_PLUGIN_PATH . 'inc/class-wwp-wholesale-functions.php';
 				}               

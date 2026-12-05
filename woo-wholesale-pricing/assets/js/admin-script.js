@@ -57,14 +57,7 @@ jQuery(document).ready( function ($) {
 		jQuery( "#section3" ).show();
 		select_activeTabGeneral (localStorage.getItem('activeTabGeneral'));
 	});
-	
-	jQuery( ".section4" ).click(function () {
-		
-		jQuery( "#wwp-global-settings .tab-content .tab-pane" ).hide();
-		localStorage.setItem('activeTabGeneral', 'section4' );
-		jQuery( "#section4" ).show();
-		select_activeTabGeneral (localStorage.getItem('activeTabGeneral'));
-	});
+
 	select_activeTabGeneral (localStorage.getItem('activeTabGeneral'));
 	
 	jQuery("#emailuserrole,#order_email_custom").click(function () {
@@ -75,11 +68,12 @@ jQuery(document).ready( function ($) {
 	jQuery( '#register_redirect_autocomplete' ).autocomplete({
 		source: function (request, response) {
 			jQuery.ajax({
-				dataType: 'jsonp',
+				dataType: 'json',
 				url: ajaxurl,
 				data: {
-					action: 'register_redirect',
-					name: request.term
+					action: 'wwp_register_redirect',
+					name: request.term,
+					nonce: ( typeof wwpAdmin !== 'undefined' && wwpAdmin.registerRedirectNonce ) ? wwpAdmin.registerRedirectNonce : ''
 				},
 				success: function (data) {
 					response(data);
@@ -109,16 +103,16 @@ jQuery(document).ready( function ($) {
 
 
 function select_activeTabGeneral(activeTab) { 
-
-	if ( activeTab ) {
-		jQuery('#wwp-global-settings  ul.nav-tabs li a').removeClass('active');
-		jQuery('body.toplevel_page_wwp_wholesale  ul.nav-tabs li.' + activeTab +' a').addClass('active');
-		jQuery( "#wwp-global-settings .tab-content .tab-pane" ).hide();
-		jQuery( '#'+ activeTab +'' ).show();
-	} else {
-		jQuery('body.toplevel_page_wwp_wholesale  ul.nav-tabs li.section1 a').addClass('active');
+	var validTabs = ['section1', 'section2', 'section3'];
+	if ( ! activeTab || validTabs.indexOf(activeTab) === -1 || ! jQuery('#' + activeTab).length ) {
+		activeTab = 'section1';
 		localStorage.setItem('activeTabGeneral', 'section1' );
 	}
+
+	jQuery('#wwp-global-settings  ul.nav-tabs li a').removeClass('active');
+	jQuery('body.toplevel_page_wwp_wholesale  ul.nav-tabs li.' + activeTab +' a').addClass('active');
+	jQuery( "#wwp-global-settings .tab-content .tab-pane" ).hide();
+	jQuery( '#'+ activeTab +'' ).show();
 }
 
 function order_notification_email(){ 
@@ -131,21 +125,49 @@ function order_notification_email(){
 	}
 }
 
+function wwp_open_tier_modal( target ) {
+	var $modal = jQuery( target );
+	if ( ! $modal.length ) {
+		return;
+	}
+	jQuery( 'body' ).addClass( 'modal-open' );
+	if ( ! jQuery( '.modal-backdrop' ).length ) {
+		jQuery( '<div class="modal-backdrop fade show"></div>' ).appendTo( document.body );
+	}
+	$modal.addClass( 'show' ).css( 'display', 'block' ).attr( 'aria-hidden', 'false' );
+}
+
+function wwp_close_tier_modal() {
+	jQuery( '#global_tier_pricing_Modal' ).removeClass( 'show' ).css( 'display', 'none' ).attr( 'aria-hidden', 'true' );
+	jQuery( 'body' ).removeClass( 'modal-open' );
+	jQuery( '.modal-backdrop' ).remove();
+}
+
+jQuery( document ).on( 'click', '[data-toggle="modal"]', function ( e ) {
+	e.preventDefault();
+	wwp_open_tier_modal( jQuery( this ).attr( 'data-target' ) );
+} );
+
+jQuery( document ).on( 'click', '[data-dismiss="modal"]', function ( e ) {
+	e.preventDefault();
+	wwp_close_tier_modal();
+} );
+
+jQuery( document ).on( 'click', '#global_tier_pricing_Modal', function ( e ) {
+	if ( e.target === this ) {
+		wwp_close_tier_modal();
+	}
+} );
+
 function tier_validation() {
-	jQuery('input[name="options[tier_pricing][min][]"]').on('keyup', function () {
-		if ( !!jQuery(this).val() ) {
-			jQuery(this).parent().next().next().children('input').attr('required', true);
-		} else {
-			jQuery(this).parent().next().next().children('input').attr('required', false);
-		}
+	jQuery(document).on('keyup', 'input[name="options[tier_pricing][min][]"]', function () {
+		var $price = jQuery(this).closest('.bunch_row').find('input[name="options[tier_pricing][value][]"]');
+		$price.prop('required', !!jQuery(this).val());
 	});
 
-	jQuery('input[name="options[tier_pricing][min][]"]').each(function (i, e) {
-		if ( !!e.value ) {
-			e.parentElement.nextElementSibling.nextElementSibling.children[0].required = true;
-		} else {
-			e.parentElement.nextElementSibling.nextElementSibling.children[0].required = false;
-		}
+	jQuery('input[name="options[tier_pricing][min][]"]').each(function () {
+		var $price = jQuery(this).closest('.bunch_row').find('input[name="options[tier_pricing][value][]"]');
+		$price.prop('required', !!this.value);
 	});
 } 
 

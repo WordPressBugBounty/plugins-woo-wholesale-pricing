@@ -166,13 +166,8 @@ if ( !class_exists('Wwp_Wholesale_Pricing_Frontend') ) {
 				$user_info = get_userdata( $user_id );
 				$user_role = $user_info->roles;
 				$check     = '';
-				if ( ! empty( $user_role ) ) {
-					foreach ( $user_role as $key => $role ) {
-						if ( term_exists( $role, 'wholesale_user_roles' ) ) {
-							$check = 1;
-							break;
-						}
-					}
+				if ( ! empty( $user_role ) && in_array( 'wwp_wholesaler', (array) $user_role, true ) ) {
+					$check = 1;
 				}
 				
 				if ( 'waiting' === get_user_meta( $user_id, '_user_status', true ) ) {
@@ -194,7 +189,7 @@ if ( !class_exists('Wwp_Wholesale_Pricing_Frontend') ) {
 
 					wc_print_notice( __( 'Your request is approved.', 'woo-wholesale-pricing' ), 'success' );
 
-				} elseif ( ! term_exists( get_user_meta( $user_id, 'wholesale_role_status', true ), 'wholesale_user_roles' ) ) {
+				} elseif ( ! term_exists( get_user_meta( $user_id, 'wholesale_role_status', true ), 'wwp_wholesale_user_roles' ) ) {
 
 					$this->wwp_registration_insert( $user_id, $check, $settings );
 
@@ -240,7 +235,7 @@ if ( !class_exists('Wwp_Wholesale_Pricing_Frontend') ) {
 			}
 				
 
-			if ( ! is_wholesaler_user( get_current_user_id() ) ) {
+			if ( ! wwp_is_wholesaler_user( get_current_user_id() ) ) {
 				return $recipients;
 			}
 							
@@ -281,7 +276,11 @@ if ( !class_exists('Wwp_Wholesale_Pricing_Frontend') ) {
 			//work editing 
 		public function wwp_registration_insert( $user_id, $check, $settings ) {
 
-			if ( isset( $_POST['wwp_register_upgrade'] ) && isset( $_POST['wwp_wholesale_registrattion_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['wwp_wholesale_registrattion_nonce'] ) ), 'wwp_wholesale_registrattion_nonce' ) ) {
+			if ( ! isset( $_POST['wwp_wholesale_registrattion_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['wwp_wholesale_registrattion_nonce'] ) ), 'wwp_wholesale_registrattion_nonce' ) ) {
+				return;
+			}
+
+			if ( isset( $_POST['wwp_register_upgrade'] ) ) {
 
 				if ( ! is_wp_error( $user_id ) ) {
 					// Form builder fields udate in user meta
@@ -447,7 +446,7 @@ if ( !class_exists('Wwp_Wholesale_Pricing_Frontend') ) {
 							update_post_meta( $id, '_user_status', 'active' );
 							update_user_meta( $user_id, '_user_status', 'active' );
 							
-							wp_set_object_terms( $id, 'wwp_wholesaler', 'wholesale_user_roles', true );
+							wp_set_object_terms( $id, 'wwp_wholesaler', 'wwp_wholesale_user_roles', true );
 
 							$u        = new WP_User( $user_id );
 							$wp_roles = new WP_Roles();
@@ -763,8 +762,8 @@ if ( !class_exists('Wwp_Wholesale_Pricing_Frontend') ) {
 				if ( empty( $user_roles ) ) {
 					return $available_gateways;
 				}
-				if ( isset( $user_roles[0] ) ) {
-					$term = get_term_by( 'slug', $user_roles[0], 'wholesale_user_roles' );
+				if ( in_array( 'wwp_wholesaler', $user_roles, true ) ) {
+					$term = get_term_by( 'slug', 'wwp_wholesaler', 'wwp_wholesale_user_roles' );
 
 					if ( ! empty( $term ) && ! is_wp_error( $term ) ) {
 						$restricted = get_term_meta( $term->term_id, 'wwp_restricted_pmethods_wholesaler', true );
@@ -798,10 +797,10 @@ if ( !class_exists('Wwp_Wholesale_Pricing_Frontend') ) {
 				if ( empty( $user_roles ) ) {
 					return $rates;
 				}
-				// $term = get_term_by( 'slug', $user_roles[0], 'wholesale_user_roles' );
+				// $term = get_term_by( 'slug', $user_roles[0], 'wwp_wholesale_user_roles' );
 				
-				if ( ! empty( $user_roles ) && isset( $user_roles[0] ) ) {
-					$term = get_term_by( 'slug', $user_roles[0], 'wholesale_user_roles' );
+				if ( in_array( 'wwp_wholesaler', $user_roles, true ) ) {
+					$term = get_term_by( 'slug', 'wwp_wholesaler', 'wwp_wholesale_user_roles' );
 				
 					if ( ! empty( $term ) && ! is_wp_error( $term ) ) {
 						$restricted = get_term_meta( $term->term_id, 'wwp_restricted_smethods_wholesaler', true );
